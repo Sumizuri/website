@@ -1,0 +1,38 @@
+---
+import type { MarkdownHeading } from 'astro'
+import Base from './Base.astro'
+import Outline from '../components/Outline.astro'
+import ProseTools from '../components/ProseTools.astro'
+import '../styles/prose.css'
+
+// Privacy, terms and other pages that are not guides: one column with the outline beside it.
+interface Props {
+  title: string
+  description: string
+  slug: string
+  headings: MarkdownHeading[]
+}
+const { title, description, headings } = Astro.props
+---
+<Base title={title} description={description}>
+  <div class="wrap page">
+    <article>
+      <header>
+        <h1>{title}</h1>
+        <p class="lead">{description}</p>
+      </header>
+      <div class="prose" data-pagefind-body><slot /></div>
+      <ProseTools />
+    </article>
+    <aside><div class="stick"><Outline headings={headings} /></div></aside>
+  </div>
+</Base>
+
+<style>
+  .page { display: grid; grid-template-columns: minmax(0, 740px) 210px; justify-content: center; gap: 80px; padding-top: 56px; }
+  header { padding-bottom: 28px; border-bottom: 1px solid var(--sz-line); }
+  h1 { font-size: clamp(34px, 4.4vw, 50px); margin: 0; letter-spacing: -0.03em; }
+  .lead { font-size: 19px; color: var(--sz-text-2); margin: 16px 0 0; }
+  .stick { position: sticky; top: calc(var(--sz-bar-h) + 40px); }
+  @media (max-width: 1000px) { .page { grid-template-columns: minmax(0, 1fr); } aside { display: none; } }
+</style>

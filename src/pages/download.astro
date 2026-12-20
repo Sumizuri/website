@@ -1,0 +1,267 @@
+---
+import Base from '../layouts/Base.astro'
+import Icon from '../components/Icon.astro'
+import { links } from '../data/site'
+import { fetchLatest, megabytes, sortFiles, type Device } from '../data/release'
+
+const release = await fetchLatest()
+const files = sortFiles(release)
+const date = release ? new Date(release.published_at).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' }) : ''
+
+const devices: { id: Exclude<Device, 'server'>; name: string; icon: string; intro?: string; steps: string[]; after?: string }[] = [
+  {
+    id: 'android', name: 'Android', icon: 'android',
+    steps: [
+      'Download the <strong>Universal</strong> file, or the one for your processor.',
+      'Open it. Android asks you to allow installs from your browser or file manager. Allow it for this once.',
+      'Press <strong>Install</strong>.',
+    ],
+  },
+  {
+    id: 'ios', name: 'iPhone and iPad', icon: 'tablet_mac',
+    intro: 'The file is not signed, so a sideloading tool on your computer signs it with your own Apple ID. You need iOS 15 or newer and the cable of the phone. A free Apple ID makes an app that lasts 7 days, and the tool renews it on the same Wi-Fi.',
+    steps: [
+      'Install <a href="https://sideloadly.io" rel="noopener">Sideloadly</a> on your computer.',
+      'On the phone, turn on <strong>Settings</strong>, <strong>Privacy &amp; Security</strong>, <strong>Developer Mode</strong>. The phone restarts.',
+      'Connect the phone, drag the <code>.ipa</code> into Sideloadly, type your Apple ID and press <strong>Start</strong>.',
+      'On the phone, open <strong>Settings</strong>, <strong>General</strong>, <strong>VPN &amp; Device Management</strong> and trust your Apple ID.',
+    ],
+    after: `AltStore and Xcode work too. Their steps are in the <a href="${links.github}#iphone-and-ipad" rel="noopener">README</a>.`,
+  },
+  {
+    id: 'windows', name: 'Windows', icon: 'desktop_windows',
+    steps: [
+      'Download the <code>-setup.exe</code> and run it.',
+      'If Windows says <strong>Windows protected your PC</strong>, press <strong>More info</strong>, then <strong>Run anyway</strong>. The installer is not signed.',
+      'Follow the setup. It installs for you only, so it needs no administrator.',
+    ],
+  },
+  {
+    id: 'mac', name: 'Mac', icon: 'laptop_mac',
+    intro: 'For Macs with Apple silicon, such as the M1 and newer.',
+    steps: [
+      'Open the <code>.dmg</code> and drag <strong>Sumizuri</strong> onto <strong>Applications</strong>.',
+      'The first time, open <strong>System Settings</strong>, <strong>Privacy &amp; Security</strong>, and press <strong>Open Anyway</strong> next to Sumizuri. Or run <code>xattr -cr /Applications/Sumizuri.app</code> once in the Terminal.',
+      'For video, install mpv with <code>brew install mpv</code>.',
+    ],
+  },
+  {
+    id: 'linux', name: 'Linux', icon: 'terminal',
+    steps: [
+      'On Debian and Ubuntu, run <code>sudo apt install ./Sumizuri-linux-amd64.deb</code>.',
+      'On other Linux, unpack the archive and run <code>Sumizuri/bin/Sumizuri</code>.',
+      'For video, install mpv, for example the <code>libmpv2</code> package.',
+    ],
+  },
+  {
+    id: 'tv', name: 'TV', icon: 'connected_tv',
+    intro: 'For Android TV and Google TV. The TV app is its own app, made for the remote, and only shows videos.',
+    steps: [
+      'On the TV, install <strong>Downloader</strong> from the Play Store.',
+      'Let Downloader install apps. On Google TV, open <strong>Settings</strong>, <strong>Apps</strong>, <strong>Security and restrictions</strong>, <strong>Unknown sources</strong> and turn on Downloader. Other TVs have it in a similar place.',
+      'In Downloader, open <code>sumizuri.notakari.com/download</code>, pick <strong>TV</strong> and download the <strong>Universal</strong> file.',
+      'Press <strong>Install</strong>.',
+    ],
+    after: 'You can also copy the file to a USB stick and open it with a file manager on the TV.',
+  },
+]
+const notes: { for?: string[]; title: string; text: string }[] = [
+  { for: ['android'], title: 'Which Android file?', text: 'If you are not sure, take <strong>Universal</strong>. It works on every phone. The others are smaller and only fit one kind of processor. Most phones from the last years are <strong>ARM 64-bit</strong>.' },
+  { for: ['tv'], title: 'Which TV file?', text: 'Take the <strong>Universal</strong> TV file. Many TVs run 32-bit apps even when their processor is 64-bit, and Universal works on all of them.' },
+  { title: 'Updates', text: 'Open <strong>Settings</strong>, then <strong>App updates</strong>, and press <strong>Download</strong>, then <strong>Install</strong>. The phone and TV apps each update only to their own files. On iPhone and iPad the app opens the release page, and you install the new file the same way as before. Your library stays.' },
+  { title: 'Sync server', text: 'The sync server comes as a Docker image, and each release has the files to run it, listed at the bottom of this page. See <a href="/sync-server">Run your own sync server</a> for the steps.' },
+]
+---
+<Base title="Download" description="Download Sumizuri for Android, Android TV, iPhone and iPad, Windows, Mac or Linux.">
+  <section class="wrap head">
+    <p class="label">Download</p>
+    <h1>Get Sumizuri</h1>
+    <p class="lead">Free on every platform. It comes with no content, and you bring your own.</p>
+    <p class="version" data-version>{release ? <><Icon name="bolt" size={16} />Version {release.tag_name}<span>·</span>{date}</> : <a href={links.releases}>See the releases on GitHub</a>}</p>
+  </section>
+
+  <section class="wrap">
+    <div class="tabs" role="tablist" aria-label="Device">
+      {devices.map((device, index) => (
+        <button role="tab" type="button" id={`tab-${device.id}`} aria-controls={`panel-${device.id}`} aria-selected={index === 0 ? 'true' : 'false'} data-tab={device.id}>
+          <Icon name={device.icon} size={20} />{device.name}
+        </button>
+      ))}
+    </div>
+    {devices.map((device, index) => (
+      <div class="panel" role="tabpanel" id={`panel-${device.id}`} aria-labelledby={`tab-${device.id}`} hidden={index !== 0} data-panel={device.id}>
+        <div class="files card">
+          <p class="label">Files</p>
+          {files[device.id].length ? (
+            <ul>
+              {files[device.id].map((entry, place) => (
+                <li class:list={{ first: place === 0 }} data-entry={entry.key}>
+                  <div class="what">
+                    <strong>{entry.label}</strong>
+                    {entry.note && <span>{entry.note}</span>}
+                  </div>
+                  <a class:list={['button', { solid: place === 0 }]} href={entry.url} data-url aria-label={`Download ${entry.label}, ${megabytes(entry.size)}`}>
+                    <Icon name="download" size={18} /><span data-size>{megabytes(entry.size)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="none">The files are on the <a href={links.releases}>releases page</a>.</p>
+          )}
+        </div>
+        <div class="steps">
+          <p class="label">Install</p>
+          {device.intro && <p class="intro" set:html={device.intro} />}
+          <ol>{device.steps.map((step) => <li><span set:html={step} /></li>)}</ol>
+          {device.after && <p class="after" set:html={device.after} />}
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <section class="wrap notes">
+    {notes.map((note) => (
+      <article class="note card" data-for={note.for?.join(' ')} hidden={note.for ? !note.for.includes(devices[0].id) : false}>
+        <h2>{note.title}</h2>
+        <p set:html={note.text} />
+      </article>
+    ))}
+  </section>
+
+  {files.server.length > 0 && (
+    <section class="wrap server">
+      <p class="label">Sync server files</p>
+      <ul>
+        {files.server.map((entry) => (
+          <li data-entry={entry.key}><a href={entry.url} data-url><Icon name="dns" size={18} />{entry.name}</a><span data-size>{megabytes(entry.size)}</span></li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>
+
+<script>
+  import { fetchLatest, megabytes, sortFiles, type Entry } from '../data/release'
+
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')]
+  function choose(id: string, focus = false) {
+    for (const tab of tabs) {
+      const on = tab.dataset.tab === id
+      tab.setAttribute('aria-selected', String(on))
+      tab.tabIndex = on ? 0 : -1
+      if (on && focus) tab.focus()
+      document.querySelector<HTMLElement>(`[data-panel="${tab.dataset.tab}"]`)!.hidden = !on
+    }
+    for (const note of document.querySelectorAll<HTMLElement>('[data-for]')) note.hidden = !note.dataset.for!.split(' ').includes(id)
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => choose(tab.dataset.tab!))
+    tab.addEventListener('keydown', (event) => {
+      const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+      if (step) choose(tabs[(index + step + tabs.length) % tabs.length].dataset.tab!, true)
+    })
+  })
+
+  // The tab of the visitor's own device opens first.
+  const agent = navigator.userAgent
+  const seen = /Android TV|Google ?TV|SMART-TV|BRAVIA|AFT[A-Z]/i.test(agent) ? 'tv' : /Android/i.test(agent) ? 'android' : /iPhone|iPad|iPod/.test(agent) ? 'ios'
+    : /Windows/.test(agent) ? 'windows' : /Macintosh|Mac OS X/.test(agent) ? 'mac' : /Linux|X11|CrOS/.test(agent) ? 'linux' : 'android'
+  choose(seen)
+
+  // A phone that says its processor gets that file first.
+  async function processor(): Promise<string | null> {
+    try {
+      const hints = await (navigator as any).userAgentData?.getHighEntropyValues(['architecture', 'bitness'])
+      if (!hints) return null
+      const bits = hints.bitness
+      if (hints.architecture === 'arm') return bits === '64' ? 'arm64-v8a' : bits === '32' ? 'armeabi-v7a' : null
+      if (hints.architecture === 'x86') return bits === '64' ? 'x86_64' : bits === '32' ? 'x86' : null
+    } catch {}
+    return null
+  }
+  if (seen === 'android') processor().then((cpu) => {
+    const row = cpu && document.querySelector<HTMLElement>(`[data-entry="android:${cpu}"]`)
+    if (!row) return
+    const list = row.parentElement!
+    list.querySelector('.first')?.classList.remove('first')
+    list.querySelector('.button.solid')?.classList.remove('solid')
+    row.classList.add('first')
+    row.querySelector('.button')?.classList.add('solid')
+    list.prepend(row)
+  })
+
+  // The page was built at one time, so it asks GitHub for the newest release and fixes the links when there is a newer one.
+  const key = 'sz-latest-release'
+  async function fresh() {
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(key) ?? 'null')
+      if (kept && Date.now() - kept.at < 600000) return kept.data
+    } catch {}
+    const data = await fetchLatest()
+    if (data) try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), data })) } catch {}
+    return data
+  }
+  fresh().then((release) => {
+    if (!release) return
+    const all: Entry[] = Object.values(sortFiles(release)).flat()
+    for (const entry of all) {
+      const row = document.querySelector<HTMLElement>(`[data-entry="${CSS.escape(entry.key)}"]`)
+      if (!row) continue
+      row.querySelector<HTMLAnchorElement>('[data-url]')!.href = entry.url
+      row.querySelector('[data-size]')!.textContent = megabytes(entry.size)
+    }
+    const version = document.querySelector('[data-version]')!
+    if (!version.textContent?.includes(release.tag_name)) {
+      const date = new Date(release.published_at).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' })
+      version.textContent = `Version ${release.tag_name} · ${date}`
+    }
+  })
+</script>
+
+<style>
+  .head { padding-top: 56px; }
+  h1 { font-size: clamp(40px, 6vw, 64px); margin: 10px 0 0; letter-spacing: -0.035em; }
+  .lead { font-size: 19px; color: var(--sz-text-2); margin: 14px 0 0; }
+  .version { display: inline-flex; align-items: center; gap: 8px; margin: 22px 0 0; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--sz-accent-line); color: var(--sz-accent); font-size: 14px; font-weight: 600; }
+  .version span { color: var(--sz-text-3); }
+  .version a { color: inherit; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 48px; }
+  .tabs button { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--sz-line-2); background: transparent; color: var(--sz-text-2); font-weight: 600; cursor: pointer; transition: all 0.2s var(--sz-ease); }
+  .tabs button:hover { color: var(--sz-text); border-color: var(--sz-accent-line); }
+  .tabs button[aria-selected='true'] { background: var(--sz-high); border-color: var(--sz-high); color: var(--sz-text); }
+  .tabs button[aria-selected='true'] :global(svg) { color: var(--sz-accent); }
+  .panel { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; margin-top: 20px; }
+  .panel[hidden] { display: none; }
+  .files { padding: 26px; }
+  .files ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; }
+  .files li { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--sz-line); }
+  .files li.first { border-top: 0; padding-top: 4px; }
+  .what { display: grid; flex: 1; min-width: 0; }
+  .what span { color: var(--sz-text-3); font-size: 14px; }
+  .files .button { height: 42px; padding: 0 16px; font-size: 14px; flex: none; }
+  .none { color: var(--sz-text-2); }
+  .none a { color: var(--sz-accent); }
+  .steps { padding: 26px 8px 0; }
+  .intro, .after { color: var(--sz-text-2); font-size: 15px; }
+  .steps ol { list-style: none; counter-reset: step; margin: 16px 0; padding: 0; display: grid; gap: 14px; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: 12px; font-size: 15px; line-height: 1.6; }
+  .steps li::before { content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sz-accent-soft); border: 1px solid var(--sz-accent-line); color: var(--sz-accent); font-weight: 700; font-size: 13px; }
+  .steps :global(code) { padding: 1px 6px; border-radius: 6px; background: var(--sz-high); font: 500 0.88em var(--sz-mono); overflow-wrap: anywhere; }
+  .steps :global(a), .note :global(a) { color: var(--sz-accent); }
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 72px; }
+  .note { padding: 26px; }
+  .note[hidden] { display: none; }
+  .note[data-for] { grid-column: 1 / -1; }
+  .note h2 { font-size: 19px; margin: 0 0 10px; }
+  .note p { margin: 0; color: var(--sz-text-2); font-size: 15px; line-height: 1.65; }
+  .server { margin-top: 56px; }
+  .server ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+  .server li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border: 1px solid var(--sz-line); border-radius: var(--sz-radius); font-size: 14px; }
+  .server a { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--sz-mono); overflow-wrap: anywhere; }
+  .server li span { color: var(--sz-text-3); flex: none; }
+  @media (max-width: 860px) {
+    .panel, .notes { grid-template-columns: 1fr; }
+    .steps { padding-inline: 4px; }
+  }
+</style>

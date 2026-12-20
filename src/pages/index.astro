@@ -1,0 +1,268 @@
+---
+import Base from '../layouts/Base.astro'
+import Icon from '../components/Icon.astro'
+import Brand from '../components/Brand.astro'
+import Cover from '../components/Cover.astro'
+import Ring from '../components/Ring.astro'
+import { links } from '../data/site'
+const kinds = [
+  { icon: 'auto_stories', title: 'Manga and comics', text: 'Pages, long strips and spreads, with taps, keys and the look of the page set the way you like.' },
+  { icon: 'article', title: 'Novels', text: 'Chapters of text in a reader made for reading, not a web page squeezed onto a phone.' },
+  { icon: 'play_circle', title: 'Anime and video', text: 'A player with subtitles and audio tracks, on your phone, your computer and your TV.' },
+  { icon: 'folder', title: 'Your own files', text: 'Open the files you already have, or save chapters to read offline.' },
+]
+const platforms = [
+  { icon: 'android', name: 'Android', note: 'Android 7 and newer' },
+  { icon: 'tablet_mac', name: 'iPhone and iPad', note: 'iOS 15 and newer' },
+  { icon: 'desktop_windows', name: 'Windows', note: 'Windows 10 and 11' },
+  { icon: 'laptop_mac', name: 'Mac', note: 'Apple silicon' },
+  { icon: 'terminal', name: 'Linux', note: 'Debian, Ubuntu and more' },
+  { icon: 'connected_tv', name: 'TV', note: 'Android TV and Google TV' },
+]
+---
+<Base title="A media viewer for manga, comics, novels and anime" description="A media viewer for manga, comics, novels and anime, on Android, iPhone and iPad, and desktop. It comes with no content. You bring your own." home>
+  <section class="hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="wrap hero-row">
+      <div class="copy">
+        <div class="chips">
+          <span class="chip"><Icon name="favorite" size={16} />Free and open source</span>
+          <span class="chip"><Icon name="devices" size={16} />Phone, computer and TV</span>
+        </div>
+        <h1>Everything you read and watch, <span class="soft">in one quiet place.</span></h1>
+        <p class="lead">Sumizuri is a media viewer for manga, comics, novels and video. It comes with no content. You bring your own, and it can keep your place on every device.</p>
+        <div class="actions">
+          <a class="button solid" href="/download" data-download><Icon name="download" />Download</a>
+          <a class="button" href="/guides">Read the guides<Icon name="arrow_forward" /></a>
+        </div>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <Ring class="stage-ring" />
+        <div class="fan">
+          <Cover class="c1" src="/art/sintel.jpg" title="Sintel" count={12} />
+          <Cover class="c2" src="/art/cover-11.jpg" title="Pepper&Carrot" star count={3} />
+          <Cover class="c3" src="/art/bunny.jpg" title="Big Buck Bunny" star />
+        </div>
+        <div class="toast">
+          <span class="dot"></span>
+          <div><strong>Episode 4</strong><span>Synced from your phone</span></div>
+        </div>
+      </div>
+    </div>
+    <svg class="hills" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 120 C 220 60 380 70 560 110 S 900 170 1100 120 S 1340 60 1440 90 V180 H0 Z" />
+      <path d="M0 150 C 260 110 460 130 700 150 S 1180 120 1440 140 V180 H0 Z" />
+    </svg>
+  </section>
+  <section class="wrap block">
+    <p class="label rise">One library</p>
+    <h2 class="rise">Four kinds of media. One place to keep them.</h2>
+    <div class="kinds">
+      {kinds.map((kind, index) => (
+        <article class="kind card rise" style={`transition-delay:${index * 70}ms`}>
+          <span class="badge"><Icon name={kind.icon} size={24} /></span>
+          <h3>{kind.title}</h3>
+          <p>{kind.text}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="wrap block">
+    <div class="grid">
+      <article class="tile card big rise">
+        <div>
+          <p class="label">Sync</p>
+          <h3>Pick up where you stopped, on any device.</h3>
+          <p>Your library, progress, shelves and sources stay the same everywhere, through a server of your own.</p>
+          <a class="more" href="/sync">How sync works<Icon name="arrow_forward" size={18} /></a>
+        </div>
+        <div class="orbit" aria-hidden="true">
+          <Ring class="orbit-ring" width={3} />
+          <span class="device d1"><Icon name="mobile" size={22} /></span>
+          <span class="device d2"><Icon name="laptop_mac" size={22} /></span>
+          <span class="device d3"><Icon name="connected_tv" size={22} /></span>
+          <span class="device d4"><Icon name="tablet_mac" size={22} /></span>
+          <span class="core"><img src="/logo.png" alt="" /></span>
+        </div>
+      </article>
+      <article class="tile card rise">
+        <p class="label">Trackers</p>
+        <h3>Your lists keep up on their own.</h3>
+        <div class="names"><span>AniList</span><span>MyAnimeList</span><span>Kitsu</span><span>MangaBaka</span></div>
+        <a class="more" href="/trackers">Trackers<Icon name="arrow_forward" size={18} /></a>
+      </article>
+      <article class="tile card rise">
+        <p class="label">Make it yours</p>
+        <h3>Themes, layouts and blocks you shape.</h3>
+        <div class="swatches" aria-hidden="true"><span style="--c:#e8e0b0"></span><span style="--c:#9aa6c2"></span><span style="--c:#b48ead"></span><span style="--c:#8fbf9f"></span><span style="--c:#d08770"></span></div>
+        <a class="more" href="/profiles">Profiles and your page<Icon name="arrow_forward" size={18} /></a>
+      </article>
+      <article class="tile card rise">
+        <p class="label">Move in</p>
+        <h3>Bring your library from other apps.</h3>
+        <div class="names"><span>Mihon</span><span>Mangayomi</span><span>Boundless Reader</span></div>
+        <a class="more" href="/backups">Backups and moving<Icon name="arrow_forward" size={18} /></a>
+      </article>
+      <article class="tile card rise">
+        <p class="label">Read and watch</p>
+        <h3>A reader and a player set your way.</h3>
+        <p>Reading modes, taps and keys for pages and novels, and a player with subtitles and audio tracks.</p>
+        <a class="more" href="/reading">Reading<Icon name="arrow_forward" size={18} /></a>
+      </article>
+      <article class="tile card rise">
+        <p class="label">Private</p>
+        <h3>Profiles, an app lock and your own routes.</h3>
+        <p>Keep libraries apart, lock the app, and send it through a proxy, SSH or WireGuard.</p>
+        <a class="more" href="/network">Network<Icon name="arrow_forward" size={18} /></a>
+      </article>
+    </div>
+  </section>
+  <section class="wrap block">
+    <div class="empty card rise">
+      <div class="empty-copy">
+        <p class="label">Comes with no content</p>
+        <h2>An empty shelf, on purpose.</h2>
+        <p>Sumizuri holds no manga, books or videos. Add a repo of sources that other people make, or open files of your own. What you read is up to you, and so is where it comes from.</p>
+        <div class="actions">
+          <a class="button" href="/getting-started">Getting started</a>
+          <a class="button" href="/terms">Read the terms</a>
+        </div>
+      </div>
+      <div class="shelf" aria-hidden="true">
+        {Array.from({ length: 6 }).map(() => <span></span>)}
+      </div>
+    </div>
+  </section>
+  <section class="wrap block">
+    <p class="label rise">Everywhere</p>
+    <h2 class="rise">On the screens you already have.</h2>
+    <ul class="platforms">
+      {platforms.map((platform, index) => (
+        <li class="rise" style={`transition-delay:${index * 50}ms`}>
+          <a href="/download">
+            <Icon name={platform.icon} size={28} />
+            <strong>{platform.name}</strong>
+            <span>{platform.note}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section class="wrap block">
+    <div class="open">
+      <div class="rise">
+        <p class="label">Made in the open</p>
+        <h2>Open source, and built with the people who use it.</h2>
+        <p class="sub">Read the code, report a problem, translate the app or write sources for it.</p>
+      </div>
+      <div class="paths">
+        <a class="path card rise" href={links.github}><Brand name="github" size={24} /><strong>GitHub</strong><span>Code, releases and issues</span></a>
+        <a class="path card rise" href={links.discord}><Brand name="discord" size={24} /><strong>Discord</strong><span>Help and chat</span></a>
+        <a class="path card rise" href={links.translate}><Icon name="translate" size={24} /><strong>Translate</strong><span>Sumizuri in your language</span></a>
+        <a class="path card rise" href="/extensions"><Icon name="code" size={24} /><strong>Make sources</strong><span>A guide, and Tsukuri to test them</span></a>
+      </div>
+    </div>
+  </section>
+  <section class="wrap end rise">
+    <Ring class="end-ring" width={4} />
+    <h2>Bring your library home.</h2>
+    <p>Free on every platform, from your phone to your TV.</p>
+    <a class="button solid" href="/download" data-download><Icon name="download" />Download</a>
+  </section>
+</Base>
+<script>
+  // The download buttons name the visitor's system.
+  const agent = navigator.userAgent
+  const name = /Android TV|Google ?TV|AFT[A-Z]/i.test(agent) ? 'TV' : /Android/i.test(agent) ? 'Android' : /iPhone|iPad|iPod/.test(agent) ? 'iPhone and iPad'
+    : /Windows/.test(agent) ? 'Windows' : /Mac/.test(agent) ? 'Mac' : /Linux|X11/.test(agent) ? 'Linux' : ''
+  if (name) document.querySelectorAll('[data-download]').forEach((button) => button.lastChild!.textContent = `Download for ${name}`)
+</script>
+<style>
+  .hero { position: relative; overflow: hidden; padding: 72px 0 140px; }
+  .glow { position: absolute; top: 0; right: -12%; width: 70vw; height: 70vw; max-width: 900px; max-height: 900px; background: radial-gradient(closest-side, var(--sz-glow), transparent); pointer-events: none; }
+  .hero-row { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  h1 { font-size: clamp(40px, 6.2vw, 76px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; margin: 0; }
+  h1 .soft { color: var(--sz-text-3); }
+  .lead { font-size: clamp(17px, 1.6vw, 20px); color: var(--sz-text-2); max-width: 540px; margin: 24px 0 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .stage { position: relative; aspect-ratio: 1; max-width: 520px; width: 100%; justify-self: center; }
+  .stage :global(.stage-ring) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .fan { position: absolute; inset: 22% 14% 20%; }
+  .fan :global(.cover) { position: absolute; width: 44%; transition: transform 0.6s var(--sz-ease); }
+  .fan :global(.c1) { left: 0; top: 10%; transform: rotate(-9deg); }
+  .fan :global(.c2) { left: 28%; top: 0; z-index: 2; width: 46%; }
+  .fan :global(.c3) { right: 0; top: 12%; transform: rotate(8deg); }
+  .stage:hover .fan :global(.c1) { transform: rotate(-13deg) translateX(-10px); }
+  .stage:hover .fan :global(.c3) { transform: rotate(12deg) translateX(10px); }
+  .fan :global(figcaption) { display: none; }
+  .toast { position: absolute; left: 4%; bottom: 10%; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 14px; border-radius: 16px; background: var(--sz-glass); backdrop-filter: blur(14px); border: 1px solid var(--sz-line-2); box-shadow: var(--sz-shadow); font-size: 13px; }
+  .toast div { display: grid; line-height: 1.35; }
+  .toast span:not(.dot) { color: var(--sz-text-2); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sz-accent); box-shadow: 0 0 0 4px var(--sz-accent-soft); }
+  .hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 160px; -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent); mask-image: linear-gradient(to bottom, #000 30%, transparent); }
+  .hills path { fill: var(--sz-hill); }
+  .block { margin-top: 112px; }
+  h2 { font-size: clamp(30px, 4vw, 46px); font-weight: 700; margin: 10px 0 0; max-width: 760px; }
+  .kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
+  .kind { padding: 26px; }
+  .kind h3 { font-size: 19px; margin: 20px 0 8px; }
+  .kind p { margin: 0; color: var(--sz-text-2); font-size: 15px; }
+  .badge { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--sz-accent-soft); color: var(--sz-accent); border: 1px solid var(--sz-accent-line); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .tile { padding: 30px; display: flex; flex-direction: column; gap: 6px; }
+  .tile h3 { font-size: 22px; margin: 6px 0 4px; }
+  .tile p:not(.label) { margin: 0; color: var(--sz-text-2); font-size: 15px; }
+  .tile .more { margin-top: auto; padding-top: 18px; display: inline-flex; align-items: center; gap: 6px; color: var(--sz-accent); font-weight: 600; font-size: 15px; text-decoration: none; }
+  .tile .more:hover { gap: 10px; }
+  .big { grid-column: span 2; grid-row: span 2; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 24px; }
+  .big h3 { font-size: clamp(24px, 2.6vw, 32px); }
+  .orbit { position: relative; aspect-ratio: 1; }
+  .orbit :global(.orbit-ring) { position: absolute; inset: 8%; width: 84%; height: 84%; }
+  .device { position: absolute; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--sz-surface-2); border: 1px solid var(--sz-line-2); box-shadow: var(--sz-shadow); }
+  .d1 { top: 2%; left: 44%; } .d2 { top: 44%; right: 2%; } .d3 { bottom: 2%; left: 44%; } .d4 { top: 44%; left: 2%; }
+  .core { position: absolute; inset: 36%; display: grid; place-items: center; }
+  .core img { width: 100%; border-radius: 22%; box-shadow: var(--sz-shadow-lg); }
+  .names { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .names span { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--sz-line-2); font-size: 13px; font-weight: 500; color: var(--sz-text-2); }
+  .swatches { display: flex; margin-top: 12px; }
+  .swatches span { width: 38px; height: 38px; border-radius: 50%; background: var(--c); border: 3px solid var(--sz-surface); margin-right: -10px; }
+  .empty { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; padding: clamp(28px, 5vw, 56px); overflow: hidden; }
+  .empty-copy p:not(.label) { color: var(--sz-text-2); font-size: 17px; max-width: 520px; }
+  .shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: min(100%, 320px); justify-self: end; }
+  .shelf span { aspect-ratio: 2 / 3; border-radius: 12px; border: 1.5px dashed var(--sz-line-2); }
+  .platforms { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .platforms a { display: grid; justify-items: start; align-content: start; gap: 4px; padding: 22px; border-radius: var(--sz-radius-lg); border: 1px solid var(--sz-line); text-decoration: none; transition: border-color 0.2s, background 0.2s; height: 100%; }
+  .platforms a:hover { border-color: var(--sz-accent-line); background: var(--sz-accent-soft); }
+  .platforms :global(svg) { margin-bottom: 12px; color: var(--sz-text-2); }
+  .platforms span { color: var(--sz-text-3); font-size: 13px; }
+  .open { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; align-items: center; }
+  .sub { color: var(--sz-text-2); font-size: 17px; }
+  .paths { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .path { display: grid; gap: 4px; padding: 22px; text-decoration: none; transition: border-color 0.2s, transform 0.2s var(--sz-ease); }
+  .path:hover { border-color: var(--sz-accent-line); transform: translateY(-2px); }
+  .path :global(svg) { margin-bottom: 10px; color: var(--sz-text-2); }
+  .path span { color: var(--sz-text-3); font-size: 14px; }
+  .end { position: relative; margin-top: 140px; text-align: center; display: grid; justify-items: center; padding: 80px 0; }
+  .end :global(.end-ring) { position: absolute; width: min(600px, 92vw); height: min(600px, 92vw); top: 50%; left: 50%; translate: -50% -50%; opacity: 0.22; }
+  .end h2 { margin: 0; position: relative; }
+  .end p { color: var(--sz-text-2); font-size: 17px; margin: 14px 0 28px; position: relative; }
+  @media (max-width: 1080px) {
+    .kinds { grid-template-columns: repeat(2, 1fr); }
+    .platforms { grid-template-columns: repeat(3, 1fr); }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .big { grid-column: span 2; grid-row: auto; }
+  }
+  @media (max-width: 860px) {
+    .hero { padding-top: 40px; }
+    .hero-row, .open, .empty { grid-template-columns: 1fr; }
+    .stage { max-width: 420px; }
+    .shelf { display: none; }
+  }
+  @media (max-width: 620px) {
+    .kinds, .grid, .paths { grid-template-columns: 1fr; }
+    .big { grid-column: auto; grid-template-columns: 1fr; }
+    .orbit { max-width: 280px; justify-self: center; width: 100%; }
+    .platforms { grid-template-columns: 1fr 1fr; }
+  }
+</style>

@@ -1,0 +1,40 @@
+---
+import Icon from './Icon.astro'
+import { groups } from '../data/site'
+interface Props { current?: string }
+const { current } = Astro.props
+---
+<nav class="guide-nav" aria-label="Guides">
+  <a class:list={['all', { on: current === 'guides' }]} href="/guides"><Icon name="menu_book" size={20} />All guides</a>
+  {groups.map((group) => (
+    <div class="group">
+      <p class="label">{group.label}</p>
+      <ul>
+        {group.guides.map((guide) => (
+          <li>
+            <a href={`/${guide.slug}`} class:list={{ on: guide.slug === current }} aria-current={guide.slug === current ? 'page' : undefined}>
+              <Icon name={guide.icon} size={20} />{guide.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</nav>
+
+<style>
+  .guide-nav { display: grid; gap: 22px; }
+  .group ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
+  .label { margin: 0 0 0 12px; }
+  a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 12px; border-radius: 12px;
+    color: var(--sz-text-2); text-decoration: none; font-size: 15px; font-weight: 500;
+    transition: background 0.15s, color 0.15s;
+  }
+  a :global(svg) { color: var(--sz-text-3); flex: none; }
+  a:hover { background: var(--sz-accent-soft); color: var(--sz-text); }
+  a.on { background: var(--sz-high); color: var(--sz-text); }
+  a.on :global(svg) { color: var(--sz-accent); }
+  .all { font-weight: 600; color: var(--sz-text); }
+</style>

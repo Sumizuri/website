@@ -1,0 +1,55 @@
+---
+import Logo from './Logo.astro'
+import { links } from '../data/site'
+
+const columns = [
+  { label: 'App', items: [['Download', '/download'], ['Guides', '/guides'], ['Releases', links.releases], ['Getting started', '/getting-started']] },
+  { label: 'Make', items: [['Writing extensions', '/extensions'], ['Tsukuri', links.tsukuri], ['Profile blocks', '/profile-blocks'], ['Sync server', '/sync-server']] },
+  { label: 'Community', items: [['Discord', links.discord], ['GitHub', links.github], ['Translate', links.translate], ['Report a problem', links.issues]] },
+  { label: 'About', items: [['Contact', '/contact'], ['Privacy', '/privacy'], ['Terms', '/terms']] },
+]
+const external = (href: string) => href.startsWith('http')
+---
+<footer class="foot">
+  <div class="wrap">
+    <div class="top">
+      <div class="about">
+        <Logo />
+        <p>A media viewer for manga, comics, novels and video. Free and open source. It comes with no content.</p>
+      </div>
+      <div class="columns">
+        {columns.map((column) => (
+          <div>
+            <p class="label">{column.label}</p>
+            <ul>
+              {column.items.map(([label, href]) => (
+                <li><a href={href} rel={external(href) ? 'noopener' : undefined}>{label}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="bottom">
+      <p>Sumizuri is under the GNU GPL 3.0. It holds no content, and you bring your own.</p>
+      <p class="credits">Cover art: <a href="https://www.peppercarrot.com" rel="noopener">Pepper&amp;Carrot</a> by David Revoy, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. <a href="https://studio.blender.org/films/" rel="noopener">Sintel, Big Buck Bunny and Cosmos Laundromat</a> by the Blender Foundation, CC BY. The Great Wave by Hokusai, public domain.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot { margin-top: 120px; border-top: 1px solid var(--sz-line); background: var(--sz-bg-2); padding: 64px 0 40px; }
+  .top { display: grid; grid-template-columns: minmax(220px, 1fr) 2.4fr; gap: 48px; }
+  .about p { color: var(--sz-text-2); font-size: 15px; max-width: 300px; margin: 16px 0 0; }
+  .columns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .columns ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+  .columns a { color: var(--sz-text-2); text-decoration: none; font-size: 15px; }
+  .columns a:hover { color: var(--sz-text); }
+  .bottom { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--sz-line); color: var(--sz-text-3); font-size: 13px; }
+  .bottom p { margin: 0 0 6px; }
+  .bottom a { color: var(--sz-text-2); }
+  @media (max-width: 860px) {
+    .top { grid-template-columns: 1fr; }
+    .columns { grid-template-columns: repeat(2, 1fr); row-gap: 32px; }
+  }
+</style>

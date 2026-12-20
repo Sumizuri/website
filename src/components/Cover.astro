@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro'
+// A cover the way the app draws one: rounded, with an optional star and a moon ringed count.
+interface Props {
+  src: string
+  title: string
+  star?: boolean
+  count?: number
+  class?: string
+}
+const { src, title, star = false, count, class: className } = Astro.props
+---
+<figure class:list={['cover', className]}>
+  <div class="art">
+    <img src={src} alt="" loading="lazy" decoding="async" />
+    {star && <span class="star"><Icon name="star" size={14} /></span>}
+    {count !== undefined && <span class="count">{count}</span>}
+  </div>
+  <figcaption>{title}</figcaption>
+</figure>
+
+<style>
+  .cover { margin: 0; }
+  .art { position: relative; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; border: 1px solid var(--sz-line-2); background: var(--sz-high); box-shadow: var(--sz-shadow); }
+  .art img { width: 100%; height: 100%; object-fit: cover; }
+  .star, .count { position: absolute; top: 8px; display: grid; place-items: center; height: 24px; min-width: 24px; border-radius: 999px; font: 700 11px var(--sz-font); }
+  .star { left: 8px; background: rgba(170, 182, 214, 0.9); color: #16181d; }
+  .count { right: 8px; padding: 0 6px; background: #0f1114; color: #e7e7e8; box-shadow: inset 0 0 0 2px #e8e0b0; }
+  figcaption { margin-top: 8px; font-size: 13px; font-weight: 500; color: var(--sz-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>

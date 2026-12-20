@@ -1,0 +1,11 @@
+---
+// Marks of other services, from Simple Icons, for links to them.
+import { siDiscord, siGithub } from 'simple-icons'
+const marks = { github: siGithub, discord: siDiscord }
+interface Props {
+  name: keyof typeof marks
+  size?: number
+}
+const { name, size = 20 } = Astro.props
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={marks[name].path} /></svg>

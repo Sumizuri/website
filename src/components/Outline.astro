@@ -1,0 +1,48 @@
+---
+import type { MarkdownHeading } from 'astro'
+interface Props { headings: MarkdownHeading[] }
+const items = Astro.props.headings.filter((heading) => heading.depth === 2 || heading.depth === 3)
+---
+{items.length > 1 && (
+  <nav class="outline" aria-label="On this page" data-outline>
+    <p class="label">On this page</p>
+    <ul>
+      {items.map((heading) => (
+        <li class:list={{ deep: heading.depth === 3 }}><a href={`#${heading.slug}`}>{heading.text}</a></li>
+      ))}
+    </ul>
+    <a class="top" href="#main">Back to top</a>
+  </nav>
+)}
+
+<script>
+  const outline = document.querySelector('[data-outline]')
+  if (outline) {
+    const links = [...outline.querySelectorAll<HTMLAnchorElement>('ul a')]
+    const targets = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1)))).filter(Boolean) as HTMLElement[]
+    const light = () => {
+      const line = innerHeight * 0.3
+      let current = 0
+      targets.forEach((target, index) => { if (target.getBoundingClientRect().top < line) current = index })
+      links.forEach((link, index) => link.toggleAttribute('data-on', index === current))
+    }
+    addEventListener('scroll', light, { passive: true })
+    light()
+  }
+</script>
+
+<style>
+  .outline { font-size: 14px; }
+  ul { list-style: none; margin: 12px 0 0; padding: 0; border-left: 1px solid var(--sz-line); }
+  li a {
+    display: block; padding: 5px 0 5px 14px; margin-left: -1px;
+    border-left: 2px solid transparent;
+    color: var(--sz-text-3); text-decoration: none; line-height: 1.4;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  li.deep a { padding-left: 26px; font-size: 13px; }
+  li a:hover { color: var(--sz-text); }
+  li a[data-on] { color: var(--sz-text); border-left-color: var(--sz-accent); }
+  .top { display: inline-block; margin-top: 16px; color: var(--sz-text-3); font-size: 13px; text-decoration: none; }
+  .top:hover { color: var(--sz-text); }
+</style>

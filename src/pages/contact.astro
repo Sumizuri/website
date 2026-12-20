@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro'
+import Icon from '../components/Icon.astro'
+import Brand from '../components/Brand.astro'
+import { links } from '../data/site'
+---
+<Base title="Contact" description="How to reach the Sumizuri team.">
+  <section class="wrap head">
+    <p class="label">Contact</p>
+    <h1>Talk to us.</h1>
+    <p class="lead">Questions go to Discord. Bugs and ideas go to GitHub. Pick whichever is easiest for you.</p>
+  </section>
+  <section class="wrap ways">
+    <a class="way card" href={links.discord}>
+      <Brand name="discord" size={30} />
+      <h2>Discord</h2>
+      <p>Questions, help and chat with other people who use Sumizuri.</p>
+      <span class="act">Join the Discord<Icon name="north_east" size={18} /></span>
+    </a>
+    <a class="way card" href={links.issues}>
+      <Icon name="bug_report" size={30} />
+      <h2>Report a problem</h2>
+      <p>Bugs and ideas for features go in the issues on GitHub.</p>
+      <span class="act">Open an issue<Icon name="north_east" size={18} /></span>
+    </a>
+    <a class="way card" href={links.github}>
+      <Icon name="code" size={30} />
+      <h2>Help build it</h2>
+      <p>Sumizuri is open source. Fixes and new features are welcome as pull requests.</p>
+      <span class="act">See the code<Icon name="north_east" size={18} /></span>
+    </a>
+  </section>
+  <section class="wrap more">
+    <article>
+      <h2>A good bug report</h2>
+      <p>Say which device and which version of Sumizuri you use, and what you did before it went wrong. A screenshot helps. The version shows on the <strong>About</strong> row in <strong>Settings</strong>.</p>
+    </article>
+    <article>
+      <h2>Rights holders</h2>
+      <p>Sumizuri holds no content, so there is nothing in the app or on this website to take down. To have content removed, contact the site that hosts it. See the <a href="/terms">terms</a>.</p>
+    </article>
+  </section>
+</Base>
+
+<style>
+  .head { padding-top: 56px; }
+  h1 { font-size: clamp(40px, 6vw, 64px); margin: 10px 0 0; letter-spacing: -0.035em; }
+  .lead { font-size: 19px; color: var(--sz-text-2); margin: 14px 0 0; max-width: 620px; }
+  .ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px; }
+  .way { display: flex; flex-direction: column; gap: 8px; padding: 28px; text-decoration: none; transition: border-color 0.2s, translate 0.2s var(--sz-ease); }
+  .way:hover { border-color: var(--sz-accent-line); translate: 0 -2px; }
+  .way > :global(svg) { color: var(--sz-text-2); margin-bottom: 12px; }
+  .way h2 { font-size: 22px; margin: 0; }
+  .way p { margin: 0; color: var(--sz-text-2); font-size: 15px; flex: 1; }
+  .act { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; color: var(--sz-accent); font-weight: 600; font-size: 15px; }
+  .more { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 72px; }
+  .more h2 { font-size: 21px; margin: 0 0 10px; }
+  .more p { margin: 0; color: var(--sz-text-2); line-height: 1.7; }
+  .more a { color: var(--sz-accent); }
+  @media (max-width: 860px) { .ways, .more { grid-template-columns: 1fr; } .more { gap: 32px; } }
+</style>

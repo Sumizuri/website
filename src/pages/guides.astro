@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro'
+import Icon from '../components/Icon.astro'
+import Brand from '../components/Brand.astro'
+import { groups, links } from '../data/site'
+
+const [using, further] = groups
+const [first, ...rest] = using.guides
+---
+<Base title="Guides" description="How to use Sumizuri, from the first start to sync, trackers and TV, and guides for making sources, profile blocks and a sync server.">
+  <section class="wrap head">
+    <p class="label">Guides</p>
+    <h1>Everything Sumizuri can do, in plain steps.</h1>
+    <p class="lead">Start with the first guide, or jump to what you need. Press <kbd data-key-hint>Ctrl K</kbd> to search them all.</p>
+  </section>
+
+  <section class="wrap">
+    <a class="start card rise" href={`/${first.slug}`}>
+      <span class="num">1</span>
+      <div>
+        <p class="label">Start here</p>
+        <h2>{first.title}</h2>
+        <p>{first.text}</p>
+      </div>
+      <Icon name="arrow_forward" size={28} class="go" />
+    </a>
+    <h2 class="group-title">{using.label}</h2>
+    <div class="list">
+      {rest.map((guide, index) => (
+        <a class="item rise" href={`/${guide.slug}`} style={`transition-delay:${(index % 3) * 60}ms`}>
+          <span class="icon"><Icon name={guide.icon} size={22} /></span>
+          <div><strong>{guide.title}</strong><span>{guide.text}</span></div>
+        </a>
+      ))}
+    </div>
+    <h2 class="group-title">{further.label}</h2>
+    <div class="further">
+      {further.guides.map((guide) => (
+        <a class="deep card rise" href={`/${guide.slug}`}>
+          <span class="tag">{guide.tag}</span>
+          <Icon name={guide.icon} size={28} />
+          <strong>{guide.title}</strong>
+          <span class="text">{guide.text}</span>
+        </a>
+      ))}
+    </div>
+    <div class="help rise">
+      <div>
+        <h2>Stuck on something?</h2>
+        <p>Ask in the Discord, or open an issue if a guide is wrong or out of date.</p>
+      </div>
+      <div class="help-actions">
+        <a class="button" href={links.discord}><Brand name="discord" />Discord</a>
+        <a class="button" href={links.issues}><Brand name="github" />Open an issue</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) document.querySelectorAll('[data-key-hint]').forEach((key) => (key.textContent = '⌘ K'))
+</script>
+
+<style>
+  .head { padding-top: 56px; max-width: 820px; margin-inline: auto 0; margin-left: max(var(--sz-gutter), calc((100% - var(--sz-wide)) / 2)); }
+  h1 { font-size: clamp(36px, 5vw, 58px); margin: 10px 0 0; letter-spacing: -0.035em; }
+  .lead { font-size: 19px; color: var(--sz-text-2); margin: 16px 0 0; }
+  kbd { padding: 1px 8px; border-radius: 7px; border: 1px solid var(--sz-line-2); border-bottom-width: 2px; font: 500 14px var(--sz-font); }
+  .start { display: flex; align-items: center; gap: 28px; margin-top: 48px; padding: 32px; text-decoration: none; background: linear-gradient(120deg, var(--sz-accent-soft), transparent 60%), var(--sz-surface); transition: border-color 0.2s; }
+  .start:hover { border-color: var(--sz-accent-line); }
+  .start h2 { font-size: 28px; margin: 4px 0 6px; }
+  .start p:not(.label) { margin: 0; color: var(--sz-text-2); }
+  .num { display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--sz-ring); color: var(--sz-accent); font-size: 26px; font-weight: 700; }
+  .start :global(.go) { margin-left: auto; color: var(--sz-accent); transition: translate 0.2s var(--sz-ease); }
+  .start:hover :global(.go) { translate: 6px 0; }
+  .group-title { font-size: 22px; margin: 64px 0 18px; }
+  .list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 16px; }
+  .item { display: flex; gap: 16px; padding: 16px; border-radius: var(--sz-radius-lg); text-decoration: none; transition: background 0.2s; }
+  .item:hover { background: var(--sz-surface); }
+  .item div { display: grid; gap: 2px; }
+  .item span:not(.icon) { color: var(--sz-text-2); font-size: 14px; line-height: 1.5; }
+  .icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 13px; background: var(--sz-high); color: var(--sz-text-2); transition: color 0.2s, background 0.2s; }
+  .item:hover .icon { background: var(--sz-accent-soft); color: var(--sz-accent); }
+  .further { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .deep { display: grid; gap: 6px; padding: 26px; text-decoration: none; transition: border-color 0.2s, translate 0.2s var(--sz-ease); }
+  .deep:hover { border-color: var(--sz-accent-line); translate: 0 -2px; }
+  .deep :global(svg) { color: var(--sz-text-2); margin: 10px 0 6px; }
+  .deep strong { font-size: 18px; }
+  .deep .text { color: var(--sz-text-2); font-size: 14px; }
+  .tag { justify-self: start; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--sz-accent-line); color: var(--sz-accent); font-size: 12px; font-weight: 600; }
+  .help { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-top: 72px; padding: 32px; border-radius: var(--sz-radius-lg); border: 1px dashed var(--sz-line-2); }
+  .help h2 { font-size: 22px; margin: 0; }
+  .help p { margin: 6px 0 0; color: var(--sz-text-2); }
+  .help-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  @media (max-width: 960px) { .list, .further { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) {
+    .list, .further { grid-template-columns: 1fr; }
+    .start { flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px; }
+    .start :global(.go) { display: none; }
+  }
+</style>

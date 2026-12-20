@@ -1,0 +1,137 @@
+---
+import Icon from './Icon.astro'
+import Brand from './Brand.astro'
+import Logo from './Logo.astro'
+import { guides, links, nav } from '../data/site'
+const path = Astro.url.pathname.replace(/\.html$/, '')
+const guidePaths = ['/guides', ...guides.map((guide) => `/${guide.slug}`)]
+const current = (href: string) => (href === '/guides' ? guidePaths.includes(path) : path === href)
+---
+<header class="bar" data-bar>
+  <div class="row">
+    <Logo />
+    <nav class="links" aria-label="Main">
+      {nav.map((item) => (
+        <a href={item.href} aria-current={current(item.href) ? 'page' : undefined}>{item.label}</a>
+      ))}
+    </nav>
+    <div class="tools">
+      <button class="find" type="button" data-open-search aria-label="Search the guides">
+        <Icon name="search" size={18} />
+        <span class="find-text">Search</span>
+        <kbd data-key-hint>Ctrl K</kbd>
+      </button>
+      <button class="round" type="button" data-theme-switch aria-label="Switch between light and dark">
+        <Icon name="light_mode" size={20} class="sun" />
+        <Icon name="dark_mode" size={20} class="moon" />
+      </button>
+      <a class="round wide-only" href={links.github} aria-label="Sumizuri on GitHub"><Brand name="github" /></a>
+      <a class="button solid small wide-only" href="/download">Download</a>
+      <button class="round narrow-only" type="button" data-menu aria-expanded="false" aria-controls="sheet" aria-label="Menu">
+        <Icon name="menu" size={22} class="open" />
+        <Icon name="close" size={22} class="shut" />
+      </button>
+    </div>
+  </div>
+  <div class="sheet" id="sheet" hidden>
+    <nav aria-label="Main">
+      {nav.map((item) => (
+        <a href={item.href} aria-current={current(item.href) ? 'page' : undefined}>
+          <Icon name={item.icon} size={22} />{item.label}
+          <Icon name="arrow_forward" size={20} class="go" />
+        </a>
+      ))}
+      <a href={links.github}><Brand name="github" size={22} />GitHub<Icon name="north_east" size={20} class="go" /></a>
+      <a href={links.discord}><Brand name="discord" size={22} />Discord<Icon name="north_east" size={20} class="go" /></a>
+    </nav>
+  </div>
+</header>
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-bar]')!
+  const sheet = bar.querySelector<HTMLElement>('.sheet')!
+  const menu = bar.querySelector<HTMLButtonElement>('[data-menu]')!
+  const onScroll = () => bar.toggleAttribute('data-scrolled', scrollY > 8)
+  addEventListener('scroll', onScroll, { passive: true })
+  onScroll()
+  menu.addEventListener('click', () => {
+    const open = menu.getAttribute('aria-expanded') !== 'true'
+    menu.setAttribute('aria-expanded', String(open))
+    sheet.hidden = !open
+    bar.toggleAttribute('data-open', open)
+  })
+  bar.querySelector('[data-theme-switch]')!.addEventListener('click', () => {
+    const dark = document.documentElement.classList.toggle('dark')
+    localStorage.setItem('sz-theme', dark ? 'dark' : 'light')
+  })
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) bar.querySelector('[data-key-hint]')!.textContent = '⌘ K'
+</script>
+<style>
+  .bar {
+    position: fixed; inset: 0 0 auto; z-index: 50;
+    transition: background 0.25s var(--sz-ease), border-color 0.25s var(--sz-ease);
+    border-bottom: 1px solid transparent;
+  }
+  .bar[data-scrolled], .bar[data-open] {
+    background: var(--sz-glass-bar);
+    backdrop-filter: blur(18px);
+    border-bottom-color: var(--sz-line);
+  }
+  .row {
+    display: flex; align-items: center; gap: 24px;
+    height: var(--sz-bar-h);
+    width: min(100% - 2 * var(--sz-gutter), var(--sz-wide)); margin-inline: auto;
+  }
+  .links { display: flex; gap: 4px; margin-left: 12px; }
+  .links a {
+    padding: 8px 14px; border-radius: var(--sz-pill);
+    color: var(--sz-text-2); text-decoration: none; font-weight: 500; font-size: 15px;
+    transition: color 0.2s, background 0.2s;
+  }
+  .links a:hover { color: var(--sz-text); background: var(--sz-accent-soft); }
+  .links a[aria-current] { color: var(--sz-text); background: var(--sz-high); }
+  .tools { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .find {
+    display: inline-flex; align-items: center; gap: 10px;
+    height: 40px; padding: 0 8px 0 14px; margin-right: 6px;
+    border-radius: var(--sz-pill); border: 1px solid var(--sz-line-2);
+    background: var(--sz-surface); color: var(--sz-text-3); cursor: pointer;
+    min-width: 200px; font-size: 14px;
+    transition: border-color 0.2s;
+  }
+  .find:hover { border-color: var(--sz-accent-line); color: var(--sz-text-2); }
+  .find kbd {
+    margin-left: auto; padding: 2px 8px; border-radius: 8px;
+    background: var(--sz-high); font: 500 12px var(--sz-font); color: var(--sz-text-2);
+  }
+  .round {
+    display: grid; place-items: center; width: 40px; height: 40px;
+    border-radius: var(--sz-pill); border: 0; background: transparent;
+    color: var(--sz-text-2); cursor: pointer; text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+  }
+  .round:hover { background: var(--sz-accent-soft); color: var(--sz-text); }
+  :global(.dark) .round :global(.sun), :global(:root:not(.dark)) .round :global(.moon) { display: none; }
+  .button.small { height: 40px; padding: 0 18px; font-size: 14px; margin-left: 6px; }
+  .round :global(.shut) { display: none; }
+  [data-open] .round :global(.shut) { display: block; }
+  [data-open] .round :global(.open) { display: none; }
+  .narrow-only { display: none; }
+  .sheet { border-top: 1px solid var(--sz-line); padding: 12px var(--sz-gutter) 24px; }
+  .sheet nav { display: grid; gap: 4px; }
+  .sheet a {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 12px; border-radius: var(--sz-radius);
+    text-decoration: none; font-size: 18px; font-weight: 600;
+  }
+  .sheet a:hover, .sheet a[aria-current] { background: var(--sz-high); }
+  .sheet :global(.go) { margin-left: auto; color: var(--sz-text-3); }
+  @media (max-width: 960px) {
+    .find { min-width: 0; }
+    .find-text, .find kbd { display: none; }
+    .find { width: 40px; padding: 0; justify-content: center; border: 0; background: transparent; margin: 0; }
+  }
+  @media (max-width: 760px) {
+    .links, .wide-only { display: none; }
+    .narrow-only { display: grid; }
+  }
+</style>

@@ -1,0 +1,20 @@
+---
+import { getCollection, render } from 'astro:content'
+import Guide from '../layouts/Guide.astro'
+import Page from '../layouts/Page.astro'
+import { guides } from '../data/site'
+
+export async function getStaticPaths() {
+  const pages = await getCollection('docs')
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }))
+}
+const { page } = Astro.props
+const { Content, headings } = await render(page)
+const minutes = Math.max(1, Math.round((page.body ?? "").split(/\s+/).length / 220))
+const guide = guides.find((item) => item.slug === page.id)
+---
+{guide ? (
+  <Guide title={page.data.title} description={page.data.description} slug={page.id} headings={headings} minutes={minutes}><Content /></Guide>
+) : (
+  <Page title={page.data.title} description={page.data.description} slug={page.id} headings={headings}><Content /></Page>
+)}

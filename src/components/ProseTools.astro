@@ -1,0 +1,34 @@
+---
+import Icon from "./Icon.astro"
+---
+<template id="copy-icon"><Icon name="content_copy" size={18} /></template>
+<script>
+  // Heading links, copy buttons on code and scrolling tables, added once the page is in.
+  document.querySelectorAll<HTMLElement>('.prose :is(h2, h3, h4)[id]').forEach((heading) => {
+    const link = document.createElement('a')
+    link.className = 'anchor'
+    link.href = `#${heading.id}`
+    link.textContent = '#'
+    link.setAttribute('aria-label', `Link to ${heading.textContent}`)
+    heading.prepend(link)
+  })
+  document.querySelectorAll<HTMLElement>('.prose pre').forEach((block) => {
+    const button = document.createElement('button')
+    button.className = 'copy'
+    button.type = 'button'
+    button.setAttribute('aria-label', 'Copy the code')
+    button.append((document.getElementById("copy-icon") as HTMLTemplateElement).content.cloneNode(true))
+    button.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(block.querySelector('code')?.innerText ?? block.innerText)
+      button.style.color = 'var(--sz-accent)'
+      setTimeout(() => (button.style.color = ''), 1200)
+    })
+    block.append(button)
+  })
+  document.querySelectorAll('.prose table').forEach((table) => {
+    const box = document.createElement('div')
+    box.className = 'table'
+    table.replaceWith(box)
+    box.append(table)
+  })
+</script>

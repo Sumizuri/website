@@ -1,0 +1,89 @@
+---
+import '../styles/base.css'
+import Bar from '../components/Bar.astro'
+import Footer from '../components/Footer.astro'
+import Search from '../components/Search.astro'
+
+interface Props {
+  title: string
+  description: string
+  home?: boolean
+}
+const { title, description, home = false } = Astro.props
+const site = Astro.site!.toString().replace(/\/$/, '')
+const path = Astro.url.pathname.replace(/\/$/, '').replace(/\.html$/, '')
+const canonical = `${site}${path}`
+const full = home ? `Sumizuri | ${title}` : `${title} | Sumizuri`
+const verification = import.meta.env.GOOGLE_SITE_VERIFICATION
+// What the app is, told to search engines on the home page.
+const app = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Sumizuri',
+  url: `${site}/`,
+  description: 'A media viewer for manga, comics, novels and anime. It comes with no content. You bring your own.',
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Android, iOS, iPadOS, Windows, macOS, Linux',
+  downloadUrl: `${site}/download`,
+  image: `${site}/logo.png`,
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+}
+---
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/logo.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#0f1114" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sumizuri" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={`${site}/logo.png`} />
+    <meta name="twitter:card" content="summary" />
+    {verification && <meta name="google-site-verification" content={verification} />}
+    {home && <script type="application/ld+json" set:html={JSON.stringify(app)} />}
+    <script is:inline>
+      // The site opens dark like the app, unless the visitor picked light before.
+      if (localStorage.getItem('sz-theme') === 'light') document.documentElement.classList.remove('dark')
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <Bar />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <Search />
+    <script>
+      const seen = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          entry.target.classList.add('seen')
+          seen.unobserve(entry.target)
+        }
+      }, { rootMargin: '0px 0px -8% 0px' })
+      document.querySelectorAll('.rise').forEach((piece) => seen.observe(piece))
+    </script>
+  </body>
+</html>
+
+<style>
+  main { padding-top: var(--sz-bar-h); min-height: 70vh; }
+  .skip {
+    position: fixed; top: 10px; left: 10px; z-index: 100;
+    padding: 10px 16px; border-radius: var(--sz-pill);
+    background: var(--sz-accent); color: var(--sz-on-accent);
+    font-weight: 600; text-decoration: none;
+    transform: translateY(-200%);
+  }
+  .skip:focus { transform: none; }
+</style>

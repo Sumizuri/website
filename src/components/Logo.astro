@@ -1,0 +1,15 @@
+---
+// The open moon ring of the app icon, with the name beside it.
+interface Props { small?: boolean }
+const { small = false } = Astro.props
+---
+<a href="/" class:list={['logo', { small }]} aria-label="Sumizuri home">
+  <img src="/logo.png" alt="" width="32" height="32" />
+  <span>Sumizuri</span>
+</a>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
+  .logo img { width: 32px; height: 32px; border-radius: 9px; }
+  .small img { width: 28px; height: 28px; }
+</style>

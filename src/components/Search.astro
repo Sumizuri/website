@@ -1,0 +1,113 @@
+---
+import Icon from './Icon.astro'
+---
+<dialog class="search" data-search aria-label="Search the guides">
+  <div class="box">
+    <label class="field">
+      <Icon name="search" size={22} />
+      <input type="search" placeholder="Search the guides" autocomplete="off" spellcheck="false" data-search-input />
+      <kbd>Esc</kbd>
+    </label>
+    <ol class="hits" data-search-hits></ol>
+    <p class="note" data-search-note>Type to search every guide.</p>
+  </div>
+</dialog>
+
+<script>
+  type Hit = { url: string; meta: { title: string }; excerpt: string; sub_results?: { url: string; title: string; excerpt: string }[] }
+  const dialog = document.querySelector<HTMLDialogElement>('[data-search]')!
+  const input = dialog.querySelector<HTMLInputElement>('[data-search-input]')!
+  const list = dialog.querySelector<HTMLOListElement>('[data-search-hits]')!
+  const note = dialog.querySelector<HTMLElement>('[data-search-note]')!
+  let engine: any = null
+  let chosen = 0
+  let turn = 0
+
+  async function load() {
+    if (engine) return engine
+    try {
+      const path = '/pagefind/pagefind.js'
+      engine = await import(/* @vite-ignore */ path)
+      await engine.options({ excerptLength: 18 })
+    } catch {
+      note.textContent = 'Search works on the built site. Run npm run build, then npm run preview.'
+    }
+    return engine
+  }
+  function open() {
+    if (dialog.open) return
+    dialog.showModal()
+    input.select()
+    load()
+  }
+  function mark() {
+    list.querySelectorAll('a').forEach((link, index) => link.toggleAttribute('data-chosen', index === chosen))
+    list.querySelector('[data-chosen]')?.scrollIntoView({ block: 'nearest' })
+  }
+  async function run() {
+    const mine = ++turn
+    const query = input.value.trim()
+    if (!query) { list.replaceChildren(); note.hidden = false; note.textContent = 'Type to search every guide.'; return }
+    const found = await (await load())?.search(query)
+    if (!found || mine !== turn) return
+    const hits: Hit[] = await Promise.all(found.results.slice(0, 8).map((result: any) => result.data()))
+    if (mine !== turn) return
+    list.replaceChildren(...hits.flatMap((hit) => {
+      const parts = (hit.sub_results?.length ? hit.sub_results.slice(0, 3) : [{ url: hit.url, title: hit.meta.title, excerpt: hit.excerpt }])
+      return parts.map((part) => {
+        const item = document.createElement('li')
+        const link = document.createElement('a')
+        link.href = part.url.replace(/\.html(?=#|$)/, '')
+        const page = document.createElement('span')
+        page.className = 'page'
+        page.textContent = part.title === hit.meta.title ? hit.meta.title : `${hit.meta.title} · ${part.title}`
+        const text = document.createElement('span')
+        text.className = 'text'
+        text.innerHTML = part.excerpt
+        link.append(page, text)
+        item.append(link)
+        return item
+      })
+    }))
+    note.hidden = hits.length > 0
+    note.textContent = `Nothing found for “${query}”.`
+    chosen = 0
+    mark()
+  }
+
+  document.querySelectorAll('[data-open-search]').forEach((button) => button.addEventListener('click', open))
+  addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); open() }
+    else if (event.key === '/' && !dialog.open && !(event.target as HTMLElement).closest('input, textarea')) { event.preventDefault(); open() }
+  })
+  input.addEventListener('input', run)
+  input.addEventListener('keydown', (event) => {
+    const count = list.querySelectorAll('a').length
+    if (event.key === 'ArrowDown') { event.preventDefault(); chosen = Math.min(count - 1, chosen + 1); mark() }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); chosen = Math.max(0, chosen - 1); mark() }
+    else if (event.key === 'Enter') { list.querySelector<HTMLAnchorElement>('[data-chosen]')?.click() }
+  })
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close() })
+</script>
+
+<style>
+  .search {
+    width: min(640px, calc(100% - 24px)); max-height: min(560px, calc(100vh - 120px));
+    margin: 12vh auto auto; padding: 0;
+    border: 1px solid var(--sz-line-2); border-radius: var(--sz-radius-lg);
+    background: var(--sz-surface); color: var(--sz-text); box-shadow: var(--sz-shadow-lg);
+  }
+  .search::backdrop { background: rgba(8, 9, 11, 0.55); backdrop-filter: blur(4px); }
+  .box { display: flex; flex-direction: column; max-height: inherit; }
+  .field { display: flex; align-items: center; gap: 12px; padding: 0 18px; border-bottom: 1px solid var(--sz-line); color: var(--sz-text-3); }
+  .field input { flex: 1; height: 60px; border: 0; background: transparent; color: var(--sz-text); font: 500 17px var(--sz-font); outline: none; }
+  .field input::-webkit-search-cancel-button { display: none; }
+  .field kbd { padding: 2px 8px; border-radius: 8px; background: var(--sz-high); font: 500 12px var(--sz-font); color: var(--sz-text-2); }
+  .hits { list-style: none; margin: 0; padding: 8px; overflow-y: auto; }
+  .hits :global(a) { display: grid; gap: 2px; padding: 12px 14px; border-radius: var(--sz-radius); text-decoration: none; }
+  .hits :global(a[data-chosen]), .hits :global(a:hover) { background: var(--sz-high); }
+  .hits :global(.page) { font-weight: 600; font-size: 15px; }
+  .hits :global(.text) { color: var(--sz-text-2); font-size: 14px; line-height: 1.5; }
+  .hits :global(mark) { background: none; color: var(--sz-accent); font-weight: 600; }
+  .note { margin: 0; padding: 22px 20px 26px; color: var(--sz-text-3); font-size: 14px; }
+</style>

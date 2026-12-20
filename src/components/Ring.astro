@@ -1,0 +1,21 @@
+---
+// The open moon ring of the app icon, drawn in once when the page opens.
+interface Props { class?: string; width?: number }
+const { class: className, width = 7 } = Astro.props
+---
+<svg class:list={['ring', className]} viewBox="0 0 400 400" aria-hidden="true">
+  <circle class="track" cx="200" cy="200" r="180" fill="none" stroke-width={width} pathLength="100" />
+</svg>
+
+<style>
+  .ring { overflow: visible; }
+  .track {
+    stroke: var(--sz-ring); stroke-linecap: round;
+    stroke-dasharray: 86 14; stroke-dashoffset: 52;
+    transform-origin: center; transform: rotate(0deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .track { animation: draw 1.6s var(--sz-ease) both; }
+    @keyframes draw { from { stroke-dasharray: 0 100; } to { stroke-dasharray: 86 14; } }
+  }
+</style>
