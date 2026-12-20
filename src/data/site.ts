@@ -9,7 +9,7 @@ export const links = {
   readme: `https://github.com/${repo}#readme`,
   discord: 'https://discord.gg/JZaqv5VFj7',
   translate: 'https://weblate.notakari.com',
-  tsukuri: 'https://github.com/not-akari/Tsukuri',
+  tsukuri: 'https://github.com/Sumizuri/Tsukuri',
   site: 'https://github.com/Sumizuri/website',
 }
 
