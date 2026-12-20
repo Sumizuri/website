@@ -1,7 +1,7 @@
 // Sorting the files of a GitHub release by device, shared by the build and the browser.
 import { repo } from './site'
 
-export const latestApi = `https://api.github.com/repos/${repo}/releases/latest`
+export const latestApi = (from: string = repo) => `https://api.github.com/repos/${from}/releases/latest`
 
 export interface Asset { name: string; size: number; browser_download_url: string }
 export interface Release { tag_name: string; published_at: string; html_url: string; assets: Asset[] }
@@ -51,9 +51,9 @@ export function megabytes(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(bytes > 100 * 1024 * 1024 ? 0 : 1)} MB`
 }
 
-export async function fetchLatest(): Promise<Release | null> {
+export async function fetchLatest(from: string = repo): Promise<Release | null> {
   try {
-    const answer = await fetch(latestApi, { headers: { Accept: 'application/vnd.github+json' } })
+    const answer = await fetch(latestApi(from), { headers: { Accept: 'application/vnd.github+json' } })
     return answer.ok ? ((await answer.json()) as Release) : null
   } catch {
     return null

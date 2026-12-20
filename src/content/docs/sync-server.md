@@ -111,7 +111,7 @@ docker compose up -d
 ## The image
 
 ```bash
-docker pull ghcr.io/not-akari/sumizuri-sync:latest
+docker pull ghcr.io/sumizuri/sumizuri-sync:latest
 ```
 
 The image runs as its own user and not as root, and it keeps everything in `/data`.

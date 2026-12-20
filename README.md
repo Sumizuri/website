@@ -1,6 +1,6 @@
 # Sumizuri website
 
-The website of [Sumizuri](https://github.com/not-akari/sumizuri), a media viewer for manga, comics, novels and video.
+The website of [Sumizuri](https://github.com/Sumizuri/sumizuri), a media viewer for manga, comics, novels and video.
 It lives at [sumizuri.notakari.com](https://sumizuri.notakari.com).
 
 It is built with [Astro](https://astro.build) and served by Firebase Hosting.

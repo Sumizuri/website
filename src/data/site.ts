@@ -1,5 +1,7 @@
 // Names, links and the list of guides, shared by every page.
-export const repo = 'not-akari/sumizuri'
+export const repo = 'Sumizuri/sumizuri'
+// The sync server has its own repo and releases.
+export const syncRepo = 'Sumizuri/sync'
 export const links = {
   github: `https://github.com/${repo}`,
   issues: `https://github.com/${repo}/issues`,

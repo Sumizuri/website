@@ -1,11 +1,13 @@
 ---
 import Base from '../layouts/Base.astro'
 import Icon from '../components/Icon.astro'
-import { links } from '../data/site'
+import { links, syncRepo } from '../data/site'
 import { fetchLatest, megabytes, sortFiles, type Device } from '../data/release'
 
 const release = await fetchLatest()
 const files = sortFiles(release)
+// The server files come from the latest release of the sync repo.
+const serverFiles = sortFiles(await fetchLatest(syncRepo)).server
 const date = release ? new Date(release.published_at).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' }) : ''
 
 const devices: { id: Exclude<Device, 'server'>; name: string; icon: string; intro?: string; steps: string[]; after?: string }[] = [
@@ -129,11 +131,11 @@ const notes: { for?: string[]; title: string; text: string }[] = [
     ))}
   </section>
 
-  {files.server.length > 0 && (
+  {serverFiles.length > 0 && (
     <section class="wrap server">
       <p class="label">Sync server files</p>
       <ul>
-        {files.server.map((entry) => (
+        {serverFiles.map((entry) => (
           <li data-entry={entry.key}><a href={entry.url} data-url><Icon name="dns" size={18} />{entry.name}</a><span data-size>{megabytes(entry.size)}</span></li>
         ))}
       </ul>
