@@ -6,15 +6,20 @@ import { BackupError, type Opened } from './container'
 export type Kind = 'manga' | 'novel' | 'anime'
 
 export interface Chapter {
-  number: number
+  // Null when the backup has no number for it.
+  number: number | null
   name: string
   uploadedAt: number | null
   read: boolean
   readAt: number | null
   // How far the reader got, from 0 to 1.
   position: number | null
+  // The page the reader was on, for apps that do not keep how many pages there are.
+  page: number | null
   bookmarked: boolean
   season: string
+  // The group that made this copy of it.
+  by: string
 }
 export interface Tracker { name: string; title: string; url: string; status: string; progress: number; total: number | null; score: number }
 export interface Title {
@@ -50,11 +55,11 @@ export interface SettingGroup { name: string; count: number }
 export interface SignIn { site: string; count: number }
 
 export interface Backup {
+  // The app the backup is from, and its version when the file says it.
+  from: 'Sumizuri' | 'Mihon' | 'Aniyomi'
   app: string
-  version: number
   made: number | null
   locked: boolean
-  compressed: boolean
   titles: Title[]
   shelves: Shelf[]
   lists: TitleList[]
@@ -64,8 +69,8 @@ export interface Backup {
   // The themes the person made, by name.
   themes: string[]
   signIns: SignIn[]
-  // Which of the parts a person can leave out are in the backup.
-  parts: { sources: boolean; values: boolean; settings: boolean; signIns: boolean }
+  // Which of the parts a person can leave out are in the backup. Null for a part the app never puts in.
+  parts: { sources: boolean; values: boolean; settings: boolean; signIns: boolean | null }
 }
 
 type Row = Record<string, unknown>
@@ -98,11 +103,10 @@ export function readBackup(file: Opened): Backup {
   for (const row of rows(root.sourceValues)) values.set(text(row.scope), (values.get(text(row.scope)) ?? 0) + 1)
 
   return {
+    from: 'Sumizuri',
     app: file.app,
-    version,
     made: file.made ?? time(root.createdAt),
     locked: file.locked,
-    compressed: file.compressed,
     titles,
     shelves: readShelves(root, titles),
     lists: rows(root.lists).filter((row) => text(row.name)).sort((a, b) => (number(a.order) ?? 0) - (number(b.order) ?? 0)).map((row) => ({
@@ -153,8 +157,10 @@ function readTitle(row: Row, id: number): Title {
       read,
       readAt,
       position: !read && position && position > 0 ? Math.min(position, 1) : null,
+      page: null,
       bookmarked: chapter.bookmarked === true,
       season: text(chapter.seasonName) || (text(chapter.season) ? `Season ${text(chapter.season)}` : ''),
+      by: '',
     }
   })
   return {

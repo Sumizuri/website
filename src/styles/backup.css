@@ -148,6 +148,7 @@ html:has(.backup dialog[open]) { overflow: hidden; }
 .backup .chapters .mark { width: 20px; color: var(--sz-accent); }
 .backup .chapters .name { display: flex; align-items: center; flex: 1; }
 .backup .chapters .name > span:first-child { color: var(--sz-text); font-size: 15px; }
+.backup .chapters .by { margin-left: 10px; }
 .backup .chapters .read .name > span:first-child { color: var(--sz-text-2); }
 
 @media (max-width: 860px) {

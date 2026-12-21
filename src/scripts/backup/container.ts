@@ -100,9 +100,9 @@ async function unseal(input: Input, key: CryptoKey, nonce: Uint8Array<ArrayBuffe
   return pieces
 }
 
-async function inflate(pieces: Uint8Array<ArrayBuffer>[]): Promise<Uint8Array<ArrayBuffer>> {
+export async function inflate(pieces: Uint8Array<ArrayBuffer>[], format: CompressionFormat = 'deflate'): Promise<Uint8Array<ArrayBuffer>> {
   try {
-    return new Uint8Array(await new Response(new Blob(pieces).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())
+    return new Uint8Array(await new Response(new Blob(pieces).stream().pipeThrough(new DecompressionStream(format))).arrayBuffer())
   } catch {
     throw new BackupError('damaged')
   }

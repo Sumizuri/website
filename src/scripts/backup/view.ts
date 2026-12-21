@@ -3,7 +3,7 @@ import type { Backup } from './read'
 import { day, h } from './dom'
 import { cover, freshLibrary, libraryView, type Stage } from './library'
 import { historyView, listsView, overviewView, settingsView, shelvesView, sourcesView, titlePanel } from './parts'
-import { problemText } from './words'
+import { appName, problemText } from './words'
 
 const find = <T extends HTMLElement>(name: string) => document.querySelector<T>(`[data-part="${name}"]`)!
 const start = find('start')
@@ -118,12 +118,16 @@ function show(backup: Backup) {
   if (backup.lists.length) views.push(['lists', 'Lists', () => listsView(stage)])
   if (backup.titles.some((title) => title.lastReadAt)) views.push(['history', 'History', () => historyView(stage)])
   if (backup.sources.length || backup.repos.length) views.push(['sources', 'Sources', () => sourcesView(stage)])
-  if (backup.settings.length || backup.signIns.length) views.push(['settings', 'Settings', () => settingsView(stage)])
+  // The settings of another app say nothing by name here, so the overview only counts them.
+  if (backup.from === 'Sumizuri' && (backup.settings.length || backup.signIns.length)) views.push(['settings', 'Settings', () => settingsView(stage)])
 
+  // The other apps write the day into the name of the file and not into the backup.
+  const named = file?.name.match(/(\d{4})-(\d\d)-(\d\d)_(\d\d)-(\d\d)/)?.slice(1).map(Number)
+  const made = backup.made ?? (named ? new Date(named[0], named[1] - 1, named[2], named[3], named[4]).getTime() : null)
   find('made').textContent = [
-    backup.made ? `Made ${day(backup.made)}` : '',
-    backup.app ? `Sumizuri ${backup.app}` : '',
-    backup.locked ? 'Locked with a password' : 'No password',
+    appName(backup, file?.name ?? ''),
+    made ? `Made ${day(made)}` : '',
+    backup.from === 'Sumizuri' ? (backup.locked ? 'Locked with a password' : 'No password') : '',
   ].filter(Boolean).join(' · ')
 
   let now = 'overview'

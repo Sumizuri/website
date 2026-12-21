@@ -17,18 +17,18 @@ export function overviewView(stage: Stage): HTMLElement {
     ['Chapters and episodes', number(chapters), `${number(read)} read`],
     ['Bookmarks', number(marks)],
     ['Shelves', number(backup.shelves.length)],
-    ['Lists', number(backup.lists.length)],
   ]
+  if (backup.from === 'Sumizuri') facts.push(['Lists', number(backup.lists.length)])
   if (backup.titles.length > inside.length) facts.splice(1, 0, ['Titles outside the library', number(backup.titles.length - inside.length), 'Kept for their history'])
 
   const has = backup.parts
-  const parts: [string, boolean, string][] = [
+  const parts = ([
     ['Library, shelves and progress', true, ''],
-    ['Sources and repos', has.sources, `${count(backup.sources.length, 'source')}, ${count(backup.repos.length, 'repo')}`],
+    ['Sources and repos', has.sources, [count(backup.sources.length, 'source'), backup.repos.length ? count(backup.repos.length, 'repo') : ''].filter(Boolean).join(', ')],
     ['Source settings', has.values, ''],
     ['App settings', has.settings, count(backup.settings.reduce((sum, group) => sum + group.count, 0), 'setting')],
     ['Site logins', has.signIns, count(backup.signIns.length, 'site')],
-  ]
+  ] as [string, boolean | null, string][]).filter(([, there]) => there !== null)
   return h('div', { class: 'overview' },
     h('section', {}, h('h2', {}, 'Library'), h('dl', { class: 'facts' }, ...facts.map(([name, value, note]) => h('div', {}, h('dt', {}, name, note && h('span', {}, note)), h('dd', {}, value))))),
     h('section', {}, h('h2', {}, 'What the backup holds'), h('ul', { class: 'holds' }, ...parts.map(([name, there, note]) =>
@@ -142,8 +142,8 @@ export function titlePanel(title: Title, picture: HTMLElement | null): Node[] {
       return h('li', { class: chapter.read ? 'read' : null },
         head,
         h('span', { class: 'mark' }, chapter.read ? icon('check') : null),
-        h('span', { class: 'name' }, h('span', {}, chapterName(chapter, title.kind)), chapter.bookmarked && h('span', { class: 'fav' }, icon('bookmark'), h('span', { class: 'sr-only' }, 'Bookmarked'))),
-        h('span', { class: 'side' }, chapter.read ? (chapter.readAt ? shortDay(chapter.readAt) : 'Read') : chapter.position ? `${Math.round(chapter.position * 100)}%` : ''),
+        h('span', { class: 'name' }, h('span', {}, chapterName(chapter, title.kind)), chapter.by && h('span', { class: 'by' }, chapter.by), chapter.bookmarked && h('span', { class: 'fav' }, icon('bookmark'), h('span', { class: 'sr-only' }, 'Bookmarked'))),
+        h('span', { class: 'side' }, chapter.read ? (chapter.readAt ? shortDay(chapter.readAt) : 'Read') : chapter.position ? `${Math.round(chapter.position * 100)}%` : chapter.page ? `Page ${chapter.page}` : ''),
       )
     }) : h('p', { class: 'none' }, 'The backup has no chapters for this title.'),
   ]

@@ -1,4 +1,4 @@
-import type { Chapter, Kind, Title } from './read'
+import type { Backup, Chapter, Kind, Title } from './read'
 import type { Problem } from './container'
 import { capital } from './dom'
 
@@ -20,9 +20,10 @@ export function languageName(code: string): string {
 }
 
 export const trackerName = (id: string) => ({ anilist: 'AniList', mal: 'MyAnimeList', myanimelist: 'MyAnimeList', kitsu: 'Kitsu', mangabaka: 'MangaBaka' })[id.toLowerCase()] ?? capital(id)
-export const trackStatus = (status: string, kind: Kind) => (status === 'current' ? (kind === 'anime' ? 'Watching' : 'Reading') : status === 'repeating' ? (kind === 'anime' ? 'Watching again' : 'Reading again') : capital(status))
+export const trackStatus = (status: string, kind: Kind) => (!status ? '' : status === 'current' ? (kind === 'anime' ? 'Watching' : 'Reading') : status === 'repeating' ? (kind === 'anime' ? 'Watching again' : 'Reading again') : capital(status))
 
 export function chapterName(chapter: Chapter, kind: Kind): string {
+  if (chapter.number === null) return chapter.name || capital(partName(kind))
   const plain = `${capital(partName(kind))} ${chapter.number}`
   if (!chapter.name) return plain
   // A name that already says its number is not said twice.
@@ -30,6 +31,13 @@ export function chapterName(chapter: Chapter, kind: Kind): string {
 }
 
 export const about = (title: Title) => [kindName[title.kind], title.status && title.status !== 'unknown' ? capital(title.status) : '', title.source].filter(Boolean).join(' · ')
+
+// Apps built from Mihon write the same backups, and only the name of the file says which one it was.
+const familyNames: [string, string][] = [
+  ['app.komikku', 'Komikku'], ['app.mihon', 'Mihon'], ['xyz.jmir.tachiyomi', 'Aniyomi'], ['eu.kanade.tachiyomi.sy', 'TachiyomiSY'], ['eu.kanade.tachiyomi', 'Tachiyomi'],
+]
+export const appName = (backup: Backup, file: string) =>
+  (backup.from === 'Sumizuri' ? '' : familyNames.find(([start]) => file.toLowerCase().includes(start))?.[1]) || [backup.from, backup.app].filter(Boolean).join(' ')
 
 const otherFiles: Record<string, string> = {
   settings: 'a settings file', theme: 'a theme', block: 'a profile block', repos: 'a list of repos', list: 'a list of titles', browse: 'a Browse layout',
@@ -43,6 +51,6 @@ export function problemText(problem: Problem, kind: string): string {
     case 'wrong-password': return 'That password does not open this backup.'
     case 'damaged': return 'This backup is damaged or was cut short, so it cannot be opened.'
     case 'newer': return 'This backup was made by a newer version of Sumizuri than this page knows.'
-    default: return 'This is not a Sumizuri backup. Choose a file that ends in .sumizuri.'
+    default: return 'This page cannot read this file. It opens backups of Sumizuri, Mihon, Komikku and Aniyomi.'
   }
 }

@@ -6,17 +6,17 @@ import '../styles/backup.css'
 // The icons the script puts into the rows.
 const icons = ['auto_stories', 'menu_book', 'play_circle', 'favorite-fill', 'bookmark-fill', 'search', 'keyboard_arrow_down', 'check', 'remove']
 const notes = [
-  { title: 'Which files open', text: 'Backups made by Sumizuri, which end in <code>.sumizuri</code>, with or without a password. Backups of other apps do not open here yet.' },
+  { title: 'Which files open', text: 'Backups of Sumizuri, which end in <code>.sumizuri</code>, with or without a password. Backups of Mihon, Komikku and Aniyomi, which end in <code>.tachibk</code>.' },
   { title: 'What stays hidden', text: 'What you picked in the settings, passwords and the cookies of your site logins are never shown. The page only says that they are there.' },
   { title: 'Looking is all it does', text: 'The page changes nothing in the file. To bring a backup back, use <strong>Restore a backup</strong> in the app. The steps are in <a href="/backups#restore-a-backup">the guide</a>.' },
 ]
 ---
-<Base title="Backup viewer" description="Open a Sumizuri backup in your browser and look through your library, shelves, history and settings. Nothing is uploaded.">
+<Base title="Backup viewer" description="Open a Sumizuri, Mihon, Komikku or Aniyomi backup in your browser and look through your library, shelves and history. Nothing is uploaded.">
   <div class="wrap backup">
     <section data-part="start">
       <p class="label">Backup viewer</p>
       <h1>Look inside a backup</h1>
-      <p class="lead">Open a Sumizuri backup and go through your library, shelves, history and settings, right here in your browser.</p>
+      <p class="lead">Open a backup of Sumizuri, Mihon, Komikku or Aniyomi and go through your library, shelves and history, right here in your browser.</p>
 
       <div class="drop card" data-part="drop">
         <Icon name="upload_file" size={36} />
