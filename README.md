@@ -31,7 +31,7 @@ Search only works on the built site, so check it with `npm run build` and then `
 | `src/scripts/backup` | The backup viewer: it opens a file, reads it and draws it, all in the browser. |
 | `src/styles` | The theme colors, the base styles and the look of guide text. |
 | `public` | The logo and the cover art. |
-| `samples/backup` | Made-up backups of Sumizuri and Aniyomi to try the viewer with. The password of the locked one is `sample`. |
+| `samples/backup` | Made-up backups of Sumizuri, Aniyomi and Boundless Reader to try the viewer with. The password of the locked ones is `sample`. |
 
 To add a guide, put a Markdown file with a `title` and a `description` in `src/content/docs`, then add it to the list in `src/data/site.ts`.
 

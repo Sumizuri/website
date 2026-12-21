@@ -72,7 +72,7 @@ class Input {
   rest() { return this.take(this.bytes.length - this.at) }
 }
 
-async function keyOf(password: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Promise<CryptoKey> {
+export async function keyOf(password: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Promise<CryptoKey> {
   const secret = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey'])
   return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, secret, { name: 'AES-GCM', length: 256 }, false, ['decrypt'])
 }
@@ -99,6 +99,8 @@ async function unseal(input: Input, key: CryptoKey, nonce: Uint8Array<ArrayBuffe
   }
   return pieces
 }
+
+export const isGzip = (bytes: Uint8Array) => bytes[0] === 0x1f && bytes[1] === 0x8b
 
 export async function inflate(pieces: Uint8Array<ArrayBuffer>[], format: CompressionFormat = 'deflate'): Promise<Uint8Array<ArrayBuffer>> {
   try {

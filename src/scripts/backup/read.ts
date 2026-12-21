@@ -41,6 +41,8 @@ export interface Title {
   url: string
   trackers: Tracker[]
   chapters: Chapter[]
+  // False when the backup only names the chapters the person opened, so how many there are is not known.
+  allChapters: boolean
   readCount: number
   lastReadAt: number | null
 }
@@ -56,10 +58,11 @@ export interface SignIn { site: string; count: number }
 
 export interface Backup {
   // The app the backup is from, and its version when the file says it.
-  from: 'Sumizuri' | 'Mihon' | 'Aniyomi'
+  from: 'Sumizuri' | 'Mihon' | 'Aniyomi' | 'Boundless Reader'
   app: string
   made: number | null
-  locked: boolean
+  // Whether it has a password. Null for an app that has none for its backups.
+  locked: boolean | null
   titles: Title[]
   shelves: Shelf[]
   lists: TitleList[]
@@ -70,22 +73,22 @@ export interface Backup {
   themes: string[]
   signIns: SignIn[]
   // Which of the parts a person can leave out are in the backup. Null for a part the app never puts in.
-  parts: { sources: boolean; values: boolean; settings: boolean; signIns: boolean | null }
+  parts: { sources: boolean; values: boolean | null; settings: boolean | null; signIns: boolean | null }
 }
 
-type Row = Record<string, unknown>
+export type Row = Record<string, unknown>
 const backupVersion = 3
 const kinds: Kind[] = ['manga', 'novel', 'anime']
 
-const text = (value: unknown) => (typeof value === 'string' ? value : '')
-const number = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null)
-const rows = (value: unknown): Row[] => (Array.isArray(value) ? value.filter((row) => typeof row === 'object' && row !== null && !Array.isArray(row)) : [])
-const texts = (value: unknown) => (Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string' && item !== '') : [])
+export const text = (value: unknown) => (typeof value === 'string' ? value : '')
+export const number = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null)
+export const rows = (value: unknown): Row[] => (Array.isArray(value) ? value.filter((row) => typeof row === 'object' && row !== null && !Array.isArray(row)) : [])
+export const texts = (value: unknown) => (Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string' && item !== '') : [])
 const kindOf = (value: unknown): Kind | null => kinds.find((kind) => kind === text(value).toLowerCase()) ?? null
 // Only addresses of the web are kept, as a backup could hold a link that runs code.
-const web = (value: unknown) => (/^https?:\/\//i.test(text(value).trim()) ? text(value).trim() : '')
+export const web = (value: unknown) => (/^https?:\/\//i.test(text(value).trim()) ? text(value).trim() : '')
 // A time that names no zone is read by the clock of this device, as the app does.
-const time = (value: unknown) => {
+export const time = (value: unknown) => {
   const at = typeof value === 'number' ? value : text(value) ? Date.parse(text(value)) : NaN
   return Number.isFinite(at) && at > 0 ? at : null
 }
@@ -190,12 +193,13 @@ function readTitle(row: Row, id: number): Title {
       score: number(track.score) ?? 0,
     })),
     chapters,
+    allChapters: true,
     readCount,
     lastReadAt,
   }
 }
 
-function readShelves(root: Row, titles: Title[]): Shelf[] {
+export function readShelves(root: Row, titles: Title[]): Shelf[] {
   const shelves = new Map<string, Shelf>()
   const saved = rows(root.categories).filter((row) => text(row.name).trim()).sort((a, b) => (number(a.sortOrder) ?? 0) - (number(b.sortOrder) ?? 0))
   for (const row of saved) shelves.set(text(row.name).trim(), { name: text(row.name).trim(), kind: kindOf(row.mediaType), rules: text(row.conditions).trim() !== '', titles: [] })

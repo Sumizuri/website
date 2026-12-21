@@ -1,7 +1,7 @@
 import type { Kind, Title, Tracker } from './read'
 import { capital, count, day, fill, h, icon, link, shortDay } from './dom'
 import { titleList, titleRow, viewSwitch, type Stage } from './library'
-import { chapterName, kindName, kindPlural, languageName, partName, trackerName, trackStatus } from './words'
+import { chapterName, kindName, kindPlural, languageName, partName, progress, trackerName, trackStatus } from './words'
 
 export function overviewView(stage: Stage): HTMLElement {
   const { backup } = stage
@@ -12,19 +12,20 @@ export function overviewView(stage: Stage): HTMLElement {
   const kinds = (['manga', 'novel', 'anime'] as Kind[]).map((kind) => [inside.filter((title) => title.kind === kind).length, kind] as const).filter(([amount]) => amount)
   const recent = backup.titles.filter((title) => title.lastReadAt).sort((a, b) => b.lastReadAt! - a.lastReadAt!).slice(0, 5)
   const number = (amount: number) => amount.toLocaleString('en')
+  const all = backup.titles.every((title) => title.allChapters)
   const facts: [string, string, string?][] = [
     ['Titles in the library', number(inside.length), kinds.map(([amount, kind]) => `${number(amount)} ${(amount === 1 ? kindName : kindPlural)[kind]}`).join(', ')],
-    ['Chapters and episodes', number(chapters), `${number(read)} read`],
-    ['Bookmarks', number(marks)],
+    all ? ['Chapters and episodes', number(chapters), `${number(read)} read`] : ['Chapters read', number(read), `${number(chapters - read)} more started`],
     ['Shelves', number(backup.shelves.length)],
   ]
+  if (all) facts.splice(2, 0, ['Bookmarks', number(marks)])
   if (backup.from === 'Sumizuri') facts.push(['Lists', number(backup.lists.length)])
   if (backup.titles.length > inside.length) facts.splice(1, 0, ['Titles outside the library', number(backup.titles.length - inside.length), 'Kept for their history'])
 
   const has = backup.parts
   const parts = ([
     ['Library, shelves and progress', true, ''],
-    ['Sources and repos', has.sources, [count(backup.sources.length, 'source'), backup.repos.length ? count(backup.repos.length, 'repo') : ''].filter(Boolean).join(', ')],
+    ['Sources and repos', has.sources, [backup.sources.length || !backup.repos.length ? count(backup.sources.length, 'source') : '', backup.repos.length ? count(backup.repos.length, 'repo') : ''].filter(Boolean).join(', ')],
     ['Source settings', has.values, ''],
     ['App settings', has.settings, count(backup.settings.reduce((sum, group) => sum + group.count, 0), 'setting')],
     ['Site logins', has.signIns, count(backup.signIns.length, 'site')],
@@ -143,7 +144,7 @@ export function titlePanel(title: Title, picture: HTMLElement | null): Node[] {
     ...(title.summary ? [h('p', { class: 'summary' }, title.summary)] : []),
     h('dl', { class: 'about' }, ...facts.filter(([, value]) => value).map(([name, value]) => h('div', {}, h('dt', {}, name), h('dd', {}, value)))),
     ...(title.trackers.length ? [h('h3', {}, 'Trackers'), h('ul', { class: 'lines' }, ...title.trackers.map((track) => trackerRow(track, title.kind)))] : []),
-    h('h3', {}, title.kind === 'anime' ? 'Episodes' : 'Chapters', h('span', {}, `${title.readCount} of ${title.chapters.length} ${title.kind === 'anime' ? 'watched' : 'read'}`)),
+    h('h3', {}, title.kind === 'anime' ? 'Episodes' : 'Chapters', h('span', {}, title.allChapters ? `${title.readCount} of ${title.chapters.length} ${title.kind === 'anime' ? 'watched' : 'read'}` : progress(title))),
     title.chapters.length ? fill(h('ul', { class: 'lines chapters' }), title.chapters, (chapter) => {
       const head = chapter.season && chapter.season !== season ? h('span', { class: 'season' }, chapter.season) : null
       season = chapter.season || season
@@ -153,7 +154,7 @@ export function titlePanel(title: Title, picture: HTMLElement | null): Node[] {
         h('span', { class: 'name' }, h('span', {}, chapterName(chapter, title.kind)), chapter.by && h('span', { class: 'by' }, chapter.by), chapter.bookmarked && h('span', { class: 'fav' }, icon('bookmark'), h('span', { class: 'sr-only' }, 'Bookmarked'))),
         h('span', { class: 'side' }, chapter.read ? (chapter.readAt ? shortDay(chapter.readAt) : 'Read') : chapter.position ? `${Math.round(chapter.position * 100)}%` : chapter.page ? `Page ${chapter.page}` : ''),
       )
-    }) : h('p', { class: 'none' }, 'The backup has no chapters for this title.'),
+    }) : h('p', { class: 'none' }, title.allChapters ? 'The backup has no chapters for this title.' : 'You have not opened a chapter of this title.'),
   ]
 }
 

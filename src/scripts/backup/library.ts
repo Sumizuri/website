@@ -1,6 +1,6 @@
 import type { Backup, Kind, Title } from './read'
 import { count, fill, h, icon, shortDay } from './dom'
-import { about, kindIcon, kindPlural, partName } from './words'
+import { about, kindIcon, kindPlural, partName, progress } from './words'
 
 // What a view needs from the page around it.
 export interface Stage {
@@ -53,26 +53,26 @@ function titleTile(title: Title, stage: Stage): HTMLLIElement {
   return h('li', {}, h('button', { type: 'button', class: 'tile', click: () => stage.open(title) },
     picture,
     h('strong', {}, title.name, title.favorite && h('span', { class: 'sr-only' }, ' (favorite)')),
-    h('span', { class: 'side' }, total ? `${title.readCount} of ${total}` : 'No chapters', total > 0 && h('span', { class: 'sr-only' }, ` ${partName(title.kind)}s`)),
+    h('span', { class: 'side' }, title.allChapters && total ? `${title.readCount} of ${total}` : progress(title), title.allChapters && total > 0 && h('span', { class: 'sr-only' }, ` ${partName(title.kind)}s`)),
   ))
 }
 
 export function titleRow(title: Title, stage: Stage): HTMLLIElement {
   const total = title.chapters.length
-  const read = `${title.readCount} of ${count(total, partName(title.kind))}`
   const bar = h('span', { class: 'bar', 'aria-hidden': 'true' }, h('span'))
   ;(bar.firstChild as HTMLElement).style.width = `${total ? (title.readCount / total) * 100 : 0}%`
   return h('li', {}, h('button', { type: 'button', class: stage.covers() ? 'title covered' : 'title', click: () => stage.open(title) },
     cover(title, stage),
     h('span', { class: 'name' }, h('strong', {}, title.name, title.favorite && h('span', { class: 'fav' }, icon('favorite'), h('span', { class: 'sr-only' }, ' (favorite)'))), h('span', {}, about(title))),
     h('span', { class: 'on' }, title.shelves.join(', ')),
-    h('span', { class: 'progress' }, h('span', {}, total ? read : 'No chapters'), total > 0 && bar),
+    h('span', { class: 'progress' }, h('span', {}, progress(title)), title.allChapters && total > 0 && bar),
     h('span', { class: 'when' }, title.lastReadAt ? shortDay(title.lastReadAt) : 'Not read'),
   ))
 }
 
 type Sort = 'name' | 'read' | 'added' | 'progress'
-const share = (title: Title) => (title.chapters.length ? title.readCount / title.chapters.length : -1)
+// Where the backup does not have every chapter, the number of chapters read takes the place of the share.
+const share = (title: Title) => (!title.allChapters ? title.readCount : title.chapters.length ? title.readCount / title.chapters.length : -1)
 const byName = new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare
 const sorts: Record<Sort, (a: Title, b: Title) => number> = {
   name: (a, b) => byName(a.name, b.name),
@@ -129,7 +129,7 @@ export function libraryView(stage: Stage, state: LibraryState): HTMLElement {
       h('label', { class: 'search' }, icon('search'), search),
       chips,
       pick('Shelf', places, state.place, (value) => { state.place = value; draw() }),
-      pick('Sort', [['name', 'Name'], ['read', 'Last read'], ['added', 'Added'], ['progress', 'Progress']], state.sort, (value) => { state.sort = value as Sort; draw() }),
+      pick('Sort', [['name', 'Name'], ['read', 'Last read'], ['added', 'Added'], ['progress', titles.every((title) => title.allChapters) ? 'Progress' : 'Chapters read']], state.sort, (value) => { state.sort = value as Sort; draw() }),
     ),
     h('div', { class: 'above' }, total, viewSwitch(draw)),
     result,
