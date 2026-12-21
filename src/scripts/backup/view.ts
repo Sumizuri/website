@@ -127,7 +127,7 @@ function show(backup: Backup) {
   find('made').textContent = [
     appName(backup, file?.name ?? ''),
     made ? `Made ${day(made)}` : '',
-    backup.from === 'Sumizuri' ? (backup.locked ? 'Locked with a password' : 'No password') : '',
+    backup.locked === null ? '' : backup.locked ? 'Locked with a password' : 'No password',
   ].filter(Boolean).join(' · ')
 
   let now = 'overview'

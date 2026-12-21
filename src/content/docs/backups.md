@@ -37,7 +37,7 @@ Automatic backups hold the library, sources and settings, but never the sign ins
 The [backup viewer](/backup) opens a backup in your browser, so you can check what it holds before you restore it. It shows your titles, shelves, lists, history and sources, and which settings are in it.
 
 - A protected backup asks for its password.
-- Backups of Mihon, Komikku and Aniyomi open too.
+- Backups of Mihon, Komikku, Aniyomi and Boundless Reader open too.
 - The file stays on your device. Nothing is uploaded.
 - Passwords, site logins and what you picked in the settings are never shown.
 

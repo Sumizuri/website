@@ -1,6 +1,6 @@
 import type { Backup, Chapter, Kind, Title } from './read'
 import type { Problem } from './container'
-import { capital } from './dom'
+import { capital, count } from './dom'
 
 // The words of the page, in the way the app says them.
 
@@ -30,6 +30,14 @@ export function chapterName(chapter: Chapter, kind: Kind): string {
   return new RegExp(`(^|\\D)0*${String(chapter.number).replace('.', '\\.')}(\\D|$)`).test(chapter.name) ? chapter.name : `${plain}: ${chapter.name}`
 }
 
+// How much of a title was read, with the number of chapters only when the backup has all of them.
+export function progress(title: Title): string {
+  const total = title.chapters.length
+  if (title.allChapters) return total ? `${title.readCount} of ${count(total, partName(title.kind))}` : 'No chapters'
+  if (title.readCount) return `${count(title.readCount, partName(title.kind))} read`
+  return total ? `${count(total, partName(title.kind))} started` : 'Not started'
+}
+
 export const about = (title: Title) => [kindName[title.kind], title.status && title.status !== 'unknown' ? capital(title.status) : '', title.source].filter(Boolean).join(' · ')
 
 // Apps built from Mihon write the same backups, and only the name of the file says which one it was.
@@ -37,7 +45,7 @@ const familyNames: [string, string][] = [
   ['app.komikku', 'Komikku'], ['app.mihon', 'Mihon'], ['xyz.jmir.tachiyomi', 'Aniyomi'], ['eu.kanade.tachiyomi.sy', 'TachiyomiSY'], ['eu.kanade.tachiyomi', 'Tachiyomi'],
 ]
 export const appName = (backup: Backup, file: string) =>
-  (backup.from === 'Sumizuri' ? '' : familyNames.find(([start]) => file.toLowerCase().includes(start))?.[1]) || [backup.from, backup.app].filter(Boolean).join(' ')
+  (backup.from === 'Mihon' || backup.from === 'Aniyomi' ? familyNames.find(([start]) => file.toLowerCase().includes(start))?.[1] : '') || [backup.from, backup.app].filter(Boolean).join(' ')
 
 const otherFiles: Record<string, string> = {
   settings: 'a settings file', theme: 'a theme', block: 'a profile block', repos: 'a list of repos', list: 'a list of titles', browse: 'a Browse layout',
@@ -50,7 +58,7 @@ export function problemText(problem: Problem, kind: string): string {
     case 'needs-password': return ''
     case 'wrong-password': return 'That password does not open this backup.'
     case 'damaged': return 'This backup is damaged or was cut short, so it cannot be opened.'
-    case 'newer': return 'This backup was made by a newer version of Sumizuri than this page knows.'
-    default: return 'This page cannot read this file. It opens backups of Sumizuri, Mihon, Komikku and Aniyomi.'
+    case 'newer': return 'This backup was made by a newer version of the app than this page knows.'
+    default: return 'This page cannot read this file. It opens backups of Sumizuri, Mihon, Komikku, Aniyomi and Boundless Reader.'
   }
 }

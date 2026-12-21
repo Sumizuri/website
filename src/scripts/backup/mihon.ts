@@ -1,10 +1,8 @@
-import { BackupError, inflate } from './container'
+import { BackupError } from './container'
 import type { Backup, Chapter, Kind, Shelf, Source, Title } from './read'
 
 // Reads the backups of Mihon and of the apps built from it, such as Komikku, which adds changed names, and Aniyomi, which adds video. They are protobuf inside gzip.
 // The manga part has the numbers of MihonBackupReader.kt in the app. The video part has the numbers of Aniyomi, old and new, and what a person changed about a title has the numbers of Komikku.
-
-export const isGzip = (bytes: Uint8Array) => bytes[0] === 0x1f && bytes[1] === 0x8b
 
 type Value = number | bigint | Uint8Array
 const decoder = new TextDecoder()
@@ -96,8 +94,7 @@ function shortest(value: number): number {
   return value
 }
 
-export async function readMihon(bytes: Uint8Array<ArrayBuffer>): Promise<Backup> {
-  const plain = await inflate([bytes], 'gzip')
+export function readMihon(plain: Uint8Array): Backup {
   let root: Message
   try {
     root = new Message(plain)
@@ -143,7 +140,7 @@ export async function readMihon(bytes: Uint8Array<ArrayBuffer>): Promise<Backup>
     from: older || [500, 501, 502, 503, 505].some((field) => root.has(field)) ? 'Aniyomi' : 'Mihon',
     app: '',
     made: null,
-    locked: false,
+    locked: null,
     titles,
     shelves: [...shelves.values()],
     lists: [],
@@ -208,6 +205,7 @@ function readTitle(row: Message, kind: Kind, id: number, sources: Map<string, st
       score: 0,
     })),
     chapters,
+    allChapters: true,
     readCount: chapters.filter((chapter) => chapter.read).length,
     lastReadAt: chapters.reduce<number | null>((last, { readAt }) => (readAt && readAt > (last ?? 0) ? readAt : last), null),
   }
