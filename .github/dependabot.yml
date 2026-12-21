@@ -1,0 +1,13 @@
+# Dependabot keeps the packages of the site current, in one pull request a week for the small updates.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      packages:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: Build
+    labels: [dependencies]
