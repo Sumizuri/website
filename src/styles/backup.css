@@ -87,7 +87,8 @@
 .backup .pick { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--sz-text-2); }
 .backup .pick select { appearance: none; max-width: 200px; height: 36px; padding: 0 34px 0 14px; border: 1px solid var(--sz-line-2); border-radius: var(--sz-pill); background: var(--sz-surface); color: var(--sz-text); font: inherit; text-overflow: ellipsis; cursor: pointer; }
 .backup .pick svg { position: absolute; right: 10px; pointer-events: none; }
-.backup .found { margin: 0 0 6px; font-size: 14px; color: var(--sz-text-3); }
+.backup .above { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.backup .found { margin: 0; font-size: 14px; color: var(--sz-text-3); }
 
 /* A row of a title. */
 .backup .titles li { border-top: 1px solid var(--sz-line); content-visibility: auto; contain-intrinsic-size: auto 70px; }
@@ -104,6 +105,20 @@
 .backup .bar span { display: block; height: 100%; background: var(--sz-accent); }
 .backup .cover { position: relative; display: grid; place-items: center; width: 44px; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 8px; background: var(--sz-high); color: var(--sz-text-3); }
 .backup .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* The same titles as a grid of covers. */
+.backup .views { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--sz-line-2); border-radius: var(--sz-pill); }
+.backup .views button { display: grid; place-items: center; width: 40px; height: 32px; border: 0; border-radius: var(--sz-pill); background: none; color: var(--sz-text-2); cursor: pointer; }
+.backup .views button:hover { color: var(--sz-text); }
+.backup .views button[aria-pressed='true'] { background: var(--sz-high); color: var(--sz-accent); }
+.backup .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 18px; padding-top: 8px; }
+.backup .grid li { min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 300px; }
+.backup .tile { display: grid; align-content: start; gap: 4px; width: 100%; padding: 0; border: 0; border-radius: var(--sz-radius); background: none; text-align: left; cursor: pointer; }
+.backup .tile .cover { width: 100%; margin-bottom: 6px; border-radius: var(--sz-radius); transition: opacity 0.2s var(--sz-ease); }
+.backup .tile .cover > svg { width: 32px; height: 32px; }
+.backup .tile .fav { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; margin: 0; border-radius: 50%; background: var(--sz-bg); }
+.backup .tile:hover .cover { opacity: 0.8; }
+.backup .tile strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
 
 /* Shelves and lists open in place. */
 .backup details { border-top: 1px solid var(--sz-line); }
@@ -151,13 +166,17 @@ html:has(.backup dialog[open]) { overflow: hidden; }
 .backup .chapters .by { margin-left: 10px; }
 .backup .chapters .read .name > span:first-child { color: var(--sz-text-2); }
 
+@media (max-width: 1000px) {
+  .backup .search { flex-basis: 100%; }
+}
 @media (max-width: 860px) {
   .backup .notes, .backup .overview { grid-template-columns: minmax(0, 1fr); }
   .backup .head { grid-template-columns: 1fr auto; }
   .backup .head > div { grid-column: 1 / -1; }
   .backup .head .note { justify-self: start; }
   .backup .switch, .backup .head .button { margin-top: 12px; }
-  .backup .search { flex-basis: 100%; }
+  .backup .grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 18px 12px; }
+  .backup .views button { width: 44px; height: 38px; }
   .backup .pick { flex: 1 1 130px; flex-direction: column; align-items: stretch; gap: 4px; }
   .backup .pick select { max-width: none; }
   .backup .pick svg { bottom: 8px; }

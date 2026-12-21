@@ -9,15 +9,52 @@ export interface Stage {
   open: (title: Title) => void
 }
 
+// Whether titles show as a list or as a grid. Only this choice is kept between visits, never anything of a backup.
+const viewKey = 'sz-backup-view'
+let grid = false
+try { grid = localStorage.getItem(viewKey) === 'grid' } catch {}
+
+export function viewSwitch(changed: () => void): HTMLElement {
+  const box = h('div', { class: 'views', role: 'group', 'aria-label': 'View' })
+  for (const [name, symbol, on] of [['List', 'view_list', false], ['Grid', 'grid_view', true]] as const) {
+    box.append(h('button', { type: 'button', 'aria-label': name, title: name, 'aria-pressed': String(grid === on), click: (event: MouseEvent) => {
+      if (grid === on) return
+      grid = on
+      try { localStorage.setItem(viewKey, on ? 'grid' : 'list') } catch {}
+      for (const button of box.children) button.setAttribute('aria-pressed', String(button === event.currentTarget))
+      changed()
+    } }, icon(symbol)))
+  }
+  return box
+}
+
+// Titles in the view the person picked.
+export const titleList = (titles: Title[], stage: Stage) =>
+  (grid ? fill(h('ul', { class: 'grid' }), titles, (title) => titleTile(title, stage), 120) : fill(h('ul', { class: 'titles' }), titles, (title) => titleRow(title, stage)))
+
 export function cover(title: Title, stage: Stage): HTMLElement | null {
-  if (!stage.covers()) return null
+  return stage.covers() ? art(title, true) : null
+}
+
+function art(title: Title, load: boolean): HTMLElement {
   const box = h('span', { class: 'cover', 'aria-hidden': 'true' }, icon(kindIcon[title.kind]))
-  if (title.cover) {
+  if (load && title.cover) {
     const picture = h('img', { alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', load: () => box.classList.add('there'), error: () => picture.remove() })
     picture.src = title.cover
     box.append(picture)
   }
   return box
+}
+
+function titleTile(title: Title, stage: Stage): HTMLLIElement {
+  const total = title.chapters.length
+  const picture = art(title, stage.covers())
+  if (title.favorite) picture.append(h('span', { class: 'fav' }, icon('favorite')))
+  return h('li', {}, h('button', { type: 'button', class: 'tile', click: () => stage.open(title) },
+    picture,
+    h('strong', {}, title.name, title.favorite && h('span', { class: 'sr-only' }, ' (favorite)')),
+    h('span', { class: 'side' }, total ? `${title.readCount} of ${total}` : 'No chapters', total > 0 && h('span', { class: 'sr-only' }, ` ${partName(title.kind)}s`)),
+  ))
 }
 
 export function titleRow(title: Title, stage: Stage): HTMLLIElement {
@@ -64,7 +101,7 @@ export function libraryView(stage: Stage, state: LibraryState): HTMLElement {
       && (!words.length || words.every((word) => `${title.name} ${title.author}`.toLowerCase().includes(word))),
     ).sort((a, b) => sorts[state.sort](a, b) || sorts.name(a, b))
     total.textContent = found.length ? count(found.length, 'title') : 'No titles match.'
-    result.replaceChildren(fill(h('ul', { class: 'titles' }), found, (title) => titleRow(title, stage)))
+    result.replaceChildren(titleList(found, stage))
   }
 
   const search = h('input', { type: 'search', placeholder: 'Search titles and authors', 'aria-label': 'Search titles and authors', input: () => { state.query = search.value; draw() } })
@@ -94,7 +131,7 @@ export function libraryView(stage: Stage, state: LibraryState): HTMLElement {
       pick('Shelf', places, state.place, (value) => { state.place = value; draw() }),
       pick('Sort', [['name', 'Name'], ['read', 'Last read'], ['added', 'Added'], ['progress', 'Progress']], state.sort, (value) => { state.sort = value as Sort; draw() }),
     ),
-    total,
+    h('div', { class: 'above' }, total, viewSwitch(draw)),
     result,
   )
 }

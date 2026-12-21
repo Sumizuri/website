@@ -1,6 +1,6 @@
 import type { Kind, Title, Tracker } from './read'
 import { capital, count, day, fill, h, icon, link, shortDay } from './dom'
-import { titleRow, type Stage } from './library'
+import { titleList, titleRow, viewSwitch, type Stage } from './library'
 import { chapterName, kindName, kindPlural, languageName, partName, trackerName, trackStatus } from './words'
 
 export function overviewView(stage: Stage): HTMLElement {
@@ -39,11 +39,19 @@ export function overviewView(stage: Stage): HTMLElement {
 
 export function shelvesView(stage: Stage): HTMLElement {
   const { shelves, titles } = stage.backup
-  return h('div', { class: 'folds' }, ...shelves.map((shelf) => fold(
-    shelf.name,
-    [shelf.kind ? `${kindPlural[shelf.kind]} only` : '', count(shelf.titles.length, 'title'), shelf.rules ? 'Fills itself by rules' : ''].filter(Boolean).join(' · '),
-    () => (shelf.titles.length ? fill(h('ul', { class: 'titles' }), shelf.titles, (id) => titleRow(titles[id], stage)) : h('p', { class: 'none' }, shelf.rules ? 'The app fills this shelf by its rules, so the backup does not name its titles.' : 'This shelf is empty.')),
-  )))
+  const folds = h('div', { class: 'folds' })
+  // Shelves that were open stay open when the view changes.
+  const draw = () => {
+    const open = [...folds.children].map((box) => (box as HTMLDetailsElement).open)
+    folds.replaceChildren(...shelves.map((shelf) => fold(
+      shelf.name,
+      [shelf.kind ? `${kindPlural[shelf.kind]} only` : '', count(shelf.titles.length, 'title'), shelf.rules ? 'Fills itself by rules' : ''].filter(Boolean).join(' · '),
+      () => (shelf.titles.length ? titleList(shelf.titles.map((id) => titles[id]), stage) : h('p', { class: 'none' }, shelf.rules ? 'The app fills this shelf by its rules, so the backup does not name its titles.' : 'This shelf is empty.')),
+    )))
+    folds.querySelectorAll('details').forEach((box, index) => { box.open = open[index] ?? false })
+  }
+  draw()
+  return h('div', {}, h('div', { class: 'above' }, h('p', { class: 'found' }, count(shelves.length, 'shelf', 'shelves')), viewSwitch(draw)), folds)
 }
 
 export function listsView(stage: Stage): HTMLElement {
