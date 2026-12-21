@@ -23,15 +23,20 @@ Search only works on the built site, so check it with `npm run build` and then `
 | Folder | What it holds |
 | --- | --- |
 | `src/content/docs` | The guides, privacy and terms, as Markdown. |
-| `src/pages` | The home, guides, download and contact pages, and the page for each guide. |
+| `src/pages` | The home, guides, download, contact and backup viewer pages, and the page for each guide. |
 | `src/layouts` | The frame of every page, and the guide and plain page layouts. |
 | `src/components` | The top bar, footer, search, icons and other pieces. |
 | `src/data/site.ts` | Links, the menu and the list of guides. |
 | `src/data/release.ts` | Sorts the files of the newest app release by device. |
+| `src/scripts/backup` | The backup viewer: it opens a file, reads it and draws it, all in the browser. |
 | `src/styles` | The theme colors, the base styles and the look of guide text. |
 | `public` | The logo and the cover art. |
+| `samples/backup` | Made-up backups of Sumizuri and Aniyomi to try the viewer with. The password of the locked one is `sample`. |
 
 To add a guide, put a Markdown file with a `title` and a `description` in `src/content/docs`, then add it to the list in `src/data/site.ts`.
+
+The backup viewer reads the format the app writes in its `data/backup` folder, so a change to the format there is made here too.
+Never put a real backup in this repo.
 
 ## Deploy
 

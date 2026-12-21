@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro'
+import Icon from '../components/Icon.astro'
+import '../styles/backup.css'
+
+// The icons the script puts into the rows.
+const icons = ['auto_stories', 'menu_book', 'play_circle', 'favorite-fill', 'bookmark-fill', 'search', 'keyboard_arrow_down', 'check', 'remove', 'view_list', 'grid_view']
+const notes = [
+  { title: 'Which files open', text: 'Backups of Sumizuri, which end in <code>.sumizuri</code>, with or without a password. Backups of Mihon, Komikku and Aniyomi, which end in <code>.tachibk</code>.' },
+  { title: 'What stays hidden', text: 'What you picked in the settings, passwords and the cookies of your site logins are never shown. The page only says that they are there.' },
+  { title: 'Looking is all it does', text: 'The page changes nothing in the file. To bring a backup back, use <strong>Restore a backup</strong> in the app. The steps are in <a href="/backups#restore-a-backup">the guide</a>.' },
+]
+---
+<Base title="Backup viewer" description="Open a Sumizuri, Mihon, Komikku or Aniyomi backup in your browser and look through your library, shelves and history. Nothing is uploaded.">
+  <div class="wrap backup">
+    <section data-part="start">
+      <p class="label">Backup viewer</p>
+      <h1>Look inside a backup</h1>
+      <p class="lead">Open a backup of Sumizuri, Mihon, Komikku or Aniyomi and go through your library, shelves and history, right here in your browser.</p>
+
+      <div class="drop card" data-part="drop">
+        <Icon name="upload_file" size={36} />
+        <p class="ask">Drop a backup here</p>
+        <p class="ask touch">Open a backup</p>
+        <button type="button" class="button solid" data-part="choose">Choose a backup</button>
+        <input type="file" data-part="file" hidden aria-label="Backup file" />
+        <p class="safe"><Icon name="lock" size={18} />Your backup stays on this device. Nothing is uploaded.</p>
+        <p class="status" data-part="status" role="status"></p>
+        <p class="problem" data-part="problem" role="alert" hidden></p>
+        <form data-part="password" hidden>
+          <label for="backup-secret">Password of the backup</label>
+          <div>
+            <input id="backup-secret" type="password" autocomplete="off" required data-part="secret" />
+            <button type="submit" class="button solid">Open</button>
+          </div>
+        </form>
+      </div>
+      <p class="old card" data-part="old" hidden>This browser is too old to open backups. It needs Chrome or Edge 105, Firefox 114, Safari 16.4, or newer.</p>
+      <noscript><p class="old card">This page needs JavaScript, as the backup is opened on your own device.</p></noscript>
+
+      <div class="notes">
+        {notes.map((note) => <div><h2>{note.title}</h2><p set:html={note.text} /></div>)}
+      </div>
+    </section>
+
+    <section data-part="viewer" hidden aria-label="Backup">
+      <header class="head">
+        <div>
+          <h1 data-part="name" tabindex="-1">Your backup</h1>
+          <p data-part="made"></p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" role="switch" data-part="covers" aria-describedby="covers-note" />
+          <span class="track" aria-hidden="true"></span>
+          Show covers
+        </label>
+        <button type="button" class="button" data-part="close"><Icon name="close" size={18} />Close backup</button>
+        <p class="note" id="covers-note">Covers load straight from the sites in the backup, so those sites see your visit.</p>
+      </header>
+      <div class="tabs" role="tablist" aria-label="Parts of the backup" data-part="tabs"></div>
+      <div id="backup-body" class="body" role="tabpanel" data-part="body"></div>
+    </section>
+
+    <dialog data-part="panel" aria-labelledby="panel-name">
+      <button type="button" class="shut" data-part="panel-close" aria-label="Close"><Icon name="close" /></button>
+      <div class="inside" data-part="inside"></div>
+    </dialog>
+  </div>
+  {icons.map((name) => <template data-icon={name.replace('-fill', '')}><Icon name={name} size={20} /></template>)}
+</Base>
+
+<script>
+  import '../scripts/backup/view'
+</script>

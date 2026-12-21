@@ -7,6 +7,14 @@
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "headers": [
       {
+        "source": "/backup",
+        "headers": [{ "key": "Content-Security-Policy", "value": "connect-src 'self'" }]
+      },
+      {
+        "source": "/_astro/**",
+        "headers": [{ "key": "Content-Security-Policy", "value": "connect-src 'self'" }]
+      },
+      {
         "source": "/_astro/**",
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
       },
