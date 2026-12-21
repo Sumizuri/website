@@ -1,0 +1,106 @@
+import type { Backup, Kind, Title } from './read'
+import { count, fill, h, icon, shortDay } from './dom'
+import { about, kindIcon, kindPlural, partName } from './words'
+
+// What a view needs from the page around it.
+export interface Stage {
+  backup: Backup
+  covers: () => boolean
+  open: (title: Title) => void
+}
+
+export function cover(title: Title, stage: Stage): HTMLElement | null {
+  if (!stage.covers()) return null
+  const box = h('span', { class: 'cover', 'aria-hidden': 'true' }, icon(kindIcon[title.kind]))
+  if (title.cover) {
+    const picture = h('img', { alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', load: () => box.classList.add('there'), error: () => picture.remove() })
+    picture.src = title.cover
+    box.append(picture)
+  }
+  return box
+}
+
+export function titleRow(title: Title, stage: Stage): HTMLLIElement {
+  const total = title.chapters.length
+  const read = `${title.readCount} of ${count(total, partName(title.kind))}`
+  const bar = h('span', { class: 'bar', 'aria-hidden': 'true' }, h('span'))
+  ;(bar.firstChild as HTMLElement).style.width = `${total ? (title.readCount / total) * 100 : 0}%`
+  return h('li', {}, h('button', { type: 'button', class: stage.covers() ? 'title covered' : 'title', click: () => stage.open(title) },
+    cover(title, stage),
+    h('span', { class: 'name' }, h('strong', {}, title.name, title.favorite && h('span', { class: 'fav' }, icon('favorite'), h('span', { class: 'sr-only' }, ' (favorite)'))), h('span', {}, about(title))),
+    h('span', { class: 'on' }, title.shelves.join(', ')),
+    h('span', { class: 'progress' }, h('span', {}, total ? read : 'No chapters'), total > 0 && bar),
+    h('span', { class: 'when' }, title.lastReadAt ? shortDay(title.lastReadAt) : 'Not read'),
+  ))
+}
+
+type Sort = 'name' | 'read' | 'added' | 'progress'
+const share = (title: Title) => (title.chapters.length ? title.readCount / title.chapters.length : -1)
+const byName = new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare
+const sorts: Record<Sort, (a: Title, b: Title) => number> = {
+  name: (a, b) => byName(a.name, b.name),
+  read: (a, b) => (b.lastReadAt ?? 0) - (a.lastReadAt ?? 0),
+  added: (a, b) => (b.addedAt ?? 0) - (a.addedAt ?? 0),
+  progress: (a, b) => share(b) - share(a),
+}
+
+// What the person searched and picked, kept while they look at other tabs.
+export interface LibraryState { query: string; kind: Kind | ''; place: string; sort: Sort }
+export const freshLibrary = (): LibraryState => ({ query: '', kind: '', place: 'in', sort: 'name' })
+
+export function libraryView(stage: Stage, state: LibraryState): HTMLElement {
+  const { titles, shelves } = stage.backup
+  const result = h('div')
+  const total = h('p', { class: 'found', role: 'status' })
+
+  function draw() {
+    // Every word has to be somewhere in the name or the author.
+    const words = state.query.toLowerCase().split(/\s+/).filter(Boolean)
+    const found = titles.filter((title) =>
+      (!state.kind || title.kind === state.kind)
+      && (state.place === 'out' ? !title.inLibrary : title.inLibrary)
+      && (state.place !== 'none' || title.shelves.length === 0)
+      && (!state.place.startsWith('shelf:') || title.shelves.includes(state.place.slice(6)))
+      && (!words.length || words.every((word) => `${title.name} ${title.author}`.toLowerCase().includes(word))),
+    ).sort((a, b) => sorts[state.sort](a, b) || sorts.name(a, b))
+    total.textContent = found.length ? count(found.length, 'title') : 'No titles match.'
+    result.replaceChildren(fill(h('ul', { class: 'titles' }), found, (title) => titleRow(title, stage)))
+  }
+
+  const search = h('input', { type: 'search', placeholder: 'Search titles and authors', 'aria-label': 'Search titles and authors', input: () => { state.query = search.value; draw() } })
+  search.value = state.query
+
+  const kinds = (['manga', 'novel', 'anime'] as Kind[]).filter((kind) => titles.some((title) => title.kind === kind))
+  const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Kind' })
+  if (kinds.length > 1) {
+    for (const kind of ['', ...kinds] as (Kind | '')[]) {
+      chips.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': String(state.kind === kind), click: (event: MouseEvent) => {
+        state.kind = kind
+        for (const chip of chips.children) chip.setAttribute('aria-pressed', String(chip === event.currentTarget))
+        draw()
+      } }, kind ? kindPlural[kind] : 'All'))
+    }
+  }
+
+  const places: [string, string][] = [['in', 'Whole library'], ...shelves.map((shelf): [string, string] => [`shelf:${shelf.name}`, shelf.name])]
+  if (titles.some((title) => title.inLibrary && !title.shelves.length)) places.push(['none', 'On no shelf'])
+  if (titles.some((title) => !title.inLibrary)) places.push(['out', 'Not in the library'])
+
+  draw()
+  return h('div', {},
+    h('div', { class: 'tools' },
+      h('label', { class: 'search' }, icon('search'), search),
+      chips,
+      pick('Shelf', places, state.place, (value) => { state.place = value; draw() }),
+      pick('Sort', [['name', 'Name'], ['read', 'Last read'], ['added', 'Added'], ['progress', 'Progress']], state.sort, (value) => { state.sort = value as Sort; draw() }),
+    ),
+    total,
+    result,
+  )
+}
+
+function pick(label: string, options: [string, string][], now: string, change: (value: string) => void) {
+  const select = h('select', { change: () => change(select.value) }, ...options.map(([value, name]) => h('option', { value }, name)))
+  select.value = now
+  return h('label', { class: 'pick' }, h('span', {}, label), select, icon('keyboard_arrow_down'))
+}

@@ -32,6 +32,14 @@ The app can back up your library by itself into a folder beside it.
 
 Automatic backups hold the library, sources and settings, but never the sign ins of sites. **Kept backups** lists them, with **Restore**, **Save a copy** and **Delete**.
 
+## Look inside a backup
+
+The [backup viewer](/backup) opens a backup in your browser, so you can check what it holds before you restore it. It shows your titles, shelves, lists, history and sources, and which settings are in it.
+
+- A protected backup asks for its password.
+- The file stays on your device. Nothing is uploaded.
+- Passwords, site logins and what you picked in the settings are never shown.
+
 ## Restore a backup
 
 **Restore a backup** reads a backup file and adds what it holds to your library. Nothing is deleted. Titles already in your library are left as they are.
