@@ -1,4 +1,4 @@
-# Dependabot keeps the packages of the site current, in one pull request a week for the small updates.
+# Dependabot keeps the packages of the site and the actions of its workflow current, in one pull request a week for the small updates.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -8,6 +8,17 @@ updates:
     groups:
       packages:
         update-types: [minor, patch]
+    commit-message:
+      prefix: Build
+    labels: [dependencies]
+  # The actions of the workflows, in one pull request a week too.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
     commit-message:
       prefix: Build
     labels: [dependencies]
