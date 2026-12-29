@@ -1,7 +1,7 @@
 // Opens a file of the app: tells plain and packed files apart, unlocks a packed one with its password and unpacks it into text.
 // The format is the one of BackupContainer.kt, BackupCrypto.kt and ShareFile.kt in the app, so a change there is made here too.
 
-export type Problem = 'empty' | 'not-backup' | 'other-file' | 'needs-password' | 'wrong-password' | 'damaged' | 'newer'
+export type Problem = 'empty' | 'not-backup' | 'other-file' | 'needs-password' | 'wrong-password' | 'damaged' | 'newer' | 'locked-zip'
 
 export class BackupError extends Error {
   // The kind of file it is instead, when it is a file of the app that holds something else.
@@ -108,6 +108,14 @@ export async function inflate(pieces: Uint8Array<ArrayBuffer>[], format: Compres
   } catch {
     throw new BackupError('damaged')
   }
+}
+
+export const pack = (plain: Uint8Array<ArrayBuffer>, format: CompressionFormat) => new Response(new Blob([plain]).stream().pipeThrough(new CompressionStream(format))).arrayBuffer()
+
+// Packs text into a file of the app, compressed and with no password.
+export async function packFile(json: string): Promise<ArrayBuffer> {
+  const body = new Uint8Array(await pack(new TextEncoder().encode(json), 'deflate'))
+  return join([magic.slice(), new Uint8Array([containerVersion, 1, 0]), body]).buffer
 }
 
 function join(pieces: Uint8Array<ArrayBuffer>[]): Uint8Array<ArrayBuffer> {

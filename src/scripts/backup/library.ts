@@ -7,6 +7,8 @@ export interface Stage {
   backup: Backup
   covers: () => boolean
   open: (title: Title) => void
+  // Goes to another tab by its name.
+  go: (tab: string) => void
 }
 
 // Whether titles show as a list or as a grid. Only this choice is kept between visits, never anything of a backup.

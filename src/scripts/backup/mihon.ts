@@ -1,5 +1,6 @@
 import { BackupError } from './container'
 import type { Backup, Chapter, Kind, Shelf, Source, Title } from './read'
+import { fromNumbers } from './trackers'
 
 // Reads the backups of Mihon and of the apps built from it, such as Komikku, which adds changed names, and Aniyomi, which adds video. They are protobuf inside gzip.
 // The manga part has the numbers of MihonBackupReader.kt in the app. The video part has the numbers of Aniyomi, old and new, and what a person changed about a title has the numbers of Komikku.
@@ -83,7 +84,7 @@ const web = (url: string) => (/^https?:\/\//i.test(url) ? url : '')
 const time = (at: number) => (at > 0 ? at : null)
 const statuses: Record<number, string> = { 1: 'ongoing', 2: 'completed', 3: 'ongoing', 4: 'completed', 5: 'cancelled', 6: 'hiatus' }
 // The trackers by the number the app gives them.
-const trackers: Record<number, string> = { 1: 'MyAnimeList', 2: 'AniList', 3: 'Kitsu', 4: 'Shikimori', 5: 'Bangumi', 6: 'Komga', 7: 'MangaUpdates', 8: 'Kavita', 9: 'Suwayomi', 60: 'MangaDex', 101: 'Simkl', 102: 'Jellyfin' }
+const trackers: Record<number, string> = { 1: 'mal', 2: 'anilist', 3: 'kitsu', 4: 'Shikimori', 5: 'Bangumi', 6: 'Komga', 7: 'MangaUpdates', 8: 'Kavita', 9: 'Suwayomi', 10: 'Hikka', 11: 'mangabaka', 12: 'Comick', 60: 'MangaDex', 101: 'Simkl', 102: 'Jellyfin' }
 
 // The number of a chapter is kept in 32 bits, which as it is reads 90.0999984 for 90.1. Its shortest form is the number the site gave.
 function shortest(value: number): number {
@@ -163,6 +164,7 @@ function readTitle(row: Message, kind: Kind, id: number, sources: Map<string, st
     // Video keeps the second reached and the length. Manga keeps only the page, and not how many there are.
     const length = kind === 'anime' ? chapter.number(16) : 0
     return {
+      address: chapter.text(1),
       number: number < 0 ? null : shortest(number),
       name: chapter.text(2),
       uploadedAt: time(chapter.number(8)),
@@ -177,6 +179,7 @@ function readTitle(row: Message, kind: Kind, id: number, sources: Map<string, st
   })
   return {
     id,
+    address: row.text(2),
     // What the person changed about a title is shown in place of what the source says.
     name: row.text(800) || row.text(3) || 'No name',
     kind,
@@ -194,15 +197,15 @@ function readTitle(row: Message, kind: Kind, id: number, sources: Map<string, st
     genres: (row.has(805) ? row.texts(805) : row.texts(7)).filter(Boolean),
     rating: null,
     url: '',
-    // The apps number the status and scale the score in their own way for each tracker, so only the progress is read.
     trackers: row.messages(18).map((track) => ({
       name: trackers[track.number(1)] ?? 'Tracker',
+      entry: track.number(100) || track.number(3),
+      season: '',
       title: track.text(5),
       url: web(track.text(4)),
-      status: '',
       progress: shortest(track.float(6) ?? 0),
       total: track.number(7) || null,
-      score: 0,
+      ...fromNumbers(trackers[track.number(1)] ?? '', track.number(9), track.float(8) ?? 0),
     })),
     chapters,
     allChapters: true,
