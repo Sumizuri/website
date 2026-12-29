@@ -60,6 +60,7 @@ export function readBoundless(bytes: Uint8Array, locked: boolean): Backup {
     const chapters = readChapters(opened, held(root.readChapters, key), held(root.readNumbers, key))
     return {
       id,
+      address: text(row.mangaId),
       name: text(row.title).trim(),
       // A title says nothing of its kind, but its history does when it was read as a novel.
       kind: opened.some((visit) => visit.isNovel === true) ? 'novel' : 'manga',
@@ -113,7 +114,7 @@ const held = (value: unknown, key: string): unknown[] => {
 function readChapters(visits: Row[], finished: unknown[], numbers: unknown[]): Chapter[] {
   const chapters = new Map<string, Chapter>()
   const put = (id: string, known: number | null, read: boolean, readAt: number | null, position: number | null) =>
-    chapters.set(id, { number: known ?? numberIn(id), name: '', uploadedAt: null, read, readAt, position, page: null, bookmarked: false, season: '', by: '' })
+    chapters.set(id, { address: id, number: known ?? numberIn(id), name: '', uploadedAt: null, read, readAt, position, page: null, bookmarked: false, season: '', by: '' })
   finished.forEach((id, index) => {
     // The numbers stand in the same order as the chapters, in thousandths.
     const known = numbers.length === finished.length ? number(numbers[index]) : null

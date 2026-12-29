@@ -59,6 +59,7 @@ export function problemText(problem: Problem, kind: string): string {
     case 'wrong-password': return 'That password does not open this backup.'
     case 'damaged': return 'This backup is damaged or was cut short, so it cannot be opened.'
     case 'newer': return 'This backup was made by a newer version of the app than this page knows.'
-    default: return 'This page cannot read this file. It opens backups of Sumizuri, Mihon, Komikku, Aniyomi and Boundless Reader.'
+    case 'locked-zip': return 'This Mangayomi backup has a password, which this page cannot open. Turn the password off in Mangayomi and make a new backup.'
+    default: return 'This page cannot read this file. It opens backups of Sumizuri, Mihon, Komikku, Aniyomi, Mangayomi and Boundless Reader.'
   }
 }

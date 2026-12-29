@@ -6,6 +6,8 @@ import { BackupError, type Opened } from './container'
 export type Kind = 'manga' | 'novel' | 'anime'
 
 export interface Chapter {
+  // What the source calls it, which is only used to make a file for another app.
+  address: string
   // Null when the backup has no number for it.
   number: number | null
   name: string
@@ -16,14 +18,18 @@ export interface Chapter {
   position: number | null
   // The page the reader was on, for apps that do not keep how many pages there are.
   page: number | null
+  // The milliseconds that were played, for a video whose length the backup does not say.
+  seen?: number
   bookmarked: boolean
   season: string
   // The group that made this copy of it.
   by: string
 }
-export interface Tracker { name: string; title: string; url: string; status: string; progress: number; total: number | null; score: number }
+// The entry is the number the tracker gives the title.
+export interface Tracker { name: string; entry: number; season: string; title: string; url: string; status: string; progress: number; total: number | null; score: number }
 export interface Title {
   id: number
+  address: string
   name: string
   kind: Kind
   cover: string
@@ -58,7 +64,7 @@ export interface SignIn { site: string; count: number }
 
 export interface Backup {
   // The app the backup is from, and its version when the file says it.
-  from: 'Sumizuri' | 'Mihon' | 'Aniyomi' | 'Boundless Reader'
+  from: 'Sumizuri' | 'Mihon' | 'Aniyomi' | 'Mangayomi' | 'Boundless Reader'
   app: string
   made: number | null
   // Whether it has a password. Null for an app that has none for its backups.
@@ -154,6 +160,7 @@ function readTitle(row: Row, id: number): Title {
     if (read) readCount++
     if (readAt && readAt > (lastReadAt ?? 0)) lastReadAt = readAt
     return {
+      address: text(chapter.url),
       number: number(chapter.number) ?? 0,
       name: text(chapter.title),
       uploadedAt: time(chapter.dateUploaded),
@@ -168,6 +175,7 @@ function readTitle(row: Row, id: number): Title {
   })
   return {
     id,
+    address: text(row.externalId),
     name: text(row.title) || 'No name',
     kind: kindOf(row.mediaType) ?? 'manga',
     cover: web(row.coverUrl),
@@ -185,6 +193,8 @@ function readTitle(row: Row, id: number): Title {
     url: web(row.webUrl),
     trackers: rows(row.trackers).filter((track) => text(track.tracker)).map((track) => ({
       name: text(track.tracker),
+      entry: number(track.remoteId) ?? 0,
+      season: text(track.season),
       title: text(track.remoteName),
       url: web(track.remoteUrl),
       status: text(track.status).toLowerCase() || 'planning',

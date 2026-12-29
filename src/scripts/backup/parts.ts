@@ -34,6 +34,9 @@ export function overviewView(stage: Stage): HTMLElement {
     h('section', {}, h('h2', {}, 'Library'), h('dl', { class: 'facts' }, ...facts.map(([name, value, note]) => h('div', {}, h('dt', {}, name, note && h('span', {}, note)), h('dd', {}, value))))),
     h('section', {}, h('h2', {}, 'What the backup holds'), h('ul', { class: 'holds' }, ...parts.map(([name, there, note]) =>
       h('li', { class: there ? 'there' : 'left' }, icon(there ? 'check' : 'remove'), h('span', {}, name), h('span', {}, there ? note : 'Left out'))))),
+    backup.titles.length > 0 && h('section', { class: 'whole card heed offer' },
+      h('div', {}, h('h2', {}, 'Moving to another app?'), h('p', {}, 'Convert this backup, or see which apps open it as it is.')),
+      h('button', { type: 'button', class: 'button', click: () => stage.go('convert') }, 'Convert')),
     recent.length > 0 && h('section', { class: 'whole' }, h('h2', {}, 'Read last'), h('ul', { class: 'titles' }, ...recent.map((title) => titleRow(title, stage)))),
   )
 }

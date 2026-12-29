@@ -37,7 +37,7 @@ Automatic backups hold the library, sources and settings, but never the sign ins
 The [backup viewer](/backup) opens a backup in your browser, so you can check what it holds before you restore it. It shows your titles, shelves, lists, history and sources, and which settings are in it.
 
 - A protected backup asks for its password.
-- Backups of Mihon, Komikku, Aniyomi and Boundless Reader open too.
+- Backups of Mihon, Komikku, Aniyomi, Mangayomi and Boundless Reader open too.
 - The file stays on your device. Nothing is uploaded.
 - Passwords, site logins and what you picked in the settings are never shown.
 
@@ -54,6 +54,21 @@ The [backup viewer](/backup) opens a backup in your browser, so you can check wh
 Sumizuri reads backups from **Mihon**, **Mangayomi** and **Boundless Reader**. Make a backup in that app, then open it in **Choose a file**.
 
 Titles, shelves, chapters and reading progress come over. Titles are linked to the same source when it is installed here. The rest wait for a source, and can be migrated to one. See [Your library](/library#migrate-a-title).
+
+## Move to another app
+
+The [backup viewer](/backup) can turn a backup of one app into a backup for another. It makes files for **Sumizuri**, **Mihon**, **Komikku** and **Aniyomi**.
+
+1. Make a backup in the app you have and open it on the [backup viewer](/backup).
+2. Open **Convert** and pick the app. The page lists what goes along and what stays behind.
+3. Press **Make a file**, then **Save the file**.
+4. Restore the file in the other app. In Sumizuri that is **Settings**, **Backup and files**, **Restore a backup**. In the others it is **Settings**, **Data and storage**, **Restore backup**.
+
+Titles, shelves, chapters, bookmarks, reading dates and tracker links go along. Mihon and Komikku take manga only, and Aniyomi takes video too. Only Sumizuri takes novels. Your favorites get a shelf of their own in the other apps.
+
+Every app has sources of its own. Sumizuri looks for the same ones among those you have and in your repos while it restores, so add your repos first. In Mihon, Komikku and Aniyomi your titles start out under a source the app does not have. There, open **Browse**, **Migrate**, and move them to a source you installed. Your read chapters move with them.
+
+The page opens Mangayomi backups but makes none, as that app is no longer around. The new file never has a password. Sumizuri also opens the backups of the other apps as they are, so there you can skip the converting.
 
 ## Share as a file
 

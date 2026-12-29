@@ -1,5 +1,6 @@
 import type { Answer } from './worker'
 import type { Backup } from './read'
+import { convertView, freshConvert } from './convertview'
 import { day, h } from './dom'
 import { cover, freshLibrary, libraryView, type Stage } from './library'
 import { historyView, listsView, overviewView, settingsView, shelvesView, sourcesView, titlePanel } from './parts'
@@ -23,6 +24,7 @@ const inside = find('inside')
 let file: File | null = null
 let worker: Worker | null = null
 let library = freshLibrary()
+let convert = freshConvert()
 
 const works = typeof DecompressionStream === 'function' && typeof Worker === 'function' && Boolean(globalThis.crypto?.subtle)
 find('old').hidden = works
@@ -89,6 +91,7 @@ function close() {
   stop()
   file = null
   library = freshLibrary()
+  convert = freshConvert()
   form.reset()
   form.hidden = true
   input.value = ''
@@ -111,6 +114,10 @@ function show(backup: Backup) {
       panel.showModal()
       inside.scrollTop = 0
     },
+    go: (tab) => {
+      choose(tab)
+      document.getElementById(`tab-${tab}`)?.focus()
+    },
   }
   const views: [string, string, () => HTMLElement][] = [['overview', 'Overview', () => overviewView(stage)]]
   if (backup.titles.length) views.push(['library', 'Library', () => libraryView(stage, library)])
@@ -120,6 +127,8 @@ function show(backup: Backup) {
   if (backup.sources.length || backup.repos.length) views.push(['sources', 'Sources', () => sourcesView(stage)])
   // The settings of another app say nothing by name here, so the overview only counts them.
   if (backup.from === 'Sumizuri' && (backup.settings.length || backup.signIns.length)) views.push(['settings', 'Settings', () => settingsView(stage)])
+
+  if (backup.titles.length) views.push(['convert', 'Convert', () => convertView(stage, convert, () => file!.arrayBuffer())])
 
   // The other apps write the day into the name of the file and not into the backup.
   const named = file?.name.match(/(\d{4})-(\d\d)-(\d\d)_(\d\d)-(\d\d)/)?.slice(1).map(Number)
